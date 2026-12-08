@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1b130c" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="BodyChisp" />
+  <title>BodyChisp · Guardar en Celular, Compartir y Descargar</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --gold: #d8a756;
+      --bg: #160f09;
+      --card: #fbf3e2;
+      --ink: #26180d;
+      --muted: #6c5138;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+      background: radial-gradient(circle at 50% 25%, #332213 0%, #130d07 75%);
+      color: #f8ebd3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 22px 14px;
+    }
+    .dl-shell {
+      width: 100%;
+      max-width: 740px;
+      background: var(--card);
+      color: var(--ink);
+      border-radius: 24px;
+      border: 2px solid var(--gold);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.6);
+      padding: 26px 22px;
+    }
+    .dl-head {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .dl-icon {
+      width: 80px;
+      height: 80px;
+      border-radius: 18px;
+      box-shadow: 0 8px 22px rgba(0,0,0,0.28);
+      border: 1.5px solid var(--gold);
+    }
+    h1 {
+      margin: 0;
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: clamp(1.38rem, 3.6vw, 1.95rem);
+      color: var(--ink);
+    }
+    .sub {
+      margin: 3px 0 0;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: 1.1rem;
+      color: var(--muted);
+    }
+    .smart-save-banner {
+      padding: 13px 15px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, rgba(31, 138, 91, 0.14) 0%, rgba(28, 110, 122, 0.1) 100%);
+      border: 1.5px solid rgba(31, 138, 91, 0.45);
+      margin-bottom: 16px;
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+    .dl-grid {
+      display: grid;
+      grid-template-columns: 1fr 206px;
+      gap: 20px;
+      align-items: center;
+    }
+    @media (max-width: 620px) {
+      .dl-grid { grid-template-columns: 1fr; }
+    }
+    .btn-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .dl-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 17px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      text-align: center;
+      font-family: inherit;
+    }
+    .dl-btn:hover { transform: translateY(-2px); }
+    .dl-primary {
+      background: linear-gradient(135deg, #d8a54e 0%, #a56e21 100%);
+      color: #1c1208;
+      border: 1px solid #f0cb86;
+      box-shadow: 0 8px 24px rgba(178, 119, 34, 0.35);
+    }
+    .dl-green {
+      background: #1e874b;
+      color: #ffffff;
+    }
+    .dl-dark {
+      background: #26180d;
+      color: #faecd2;
+      border: 1px solid var(--gold);
+    }
+    .dl-outline {
+      background: rgba(184, 134, 45, 0.12);
+      color: var(--ink);
+      border: 1.5px solid rgba(135, 100, 56, 0.45);
+    }
+    .share-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .qr-card {
+      padding: 12px;
+      border-radius: 16px;
+      background: #fff9ec;
+      border: 1.5px solid #c9a163;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      text-align: center;
+    }
+    .qr-url {
+      font-family: monospace;
+      font-size: 0.71rem;
+      color: var(--muted);
+      word-break: break-all;
+    }
+  </style>
+</head>
+<body>
+  <main class="dl-shell">
+    <div class="dl-head">
+      <img src="icons/icon-192.png" alt="Ícono Dorado BodyChisp" class="dl-icon" />
+      <div>
+        <h1>BodyChisp en tu Celular</h1>
+        <p class="sub">Guárdala en tu pantalla de inicio en 1 paso o compártela con quien quieras</p>
+      </div>
+    </div>
+
+    <div id="smart-device-guide" class="smart-save-banner">
+      <strong>📲 Cómo guardarla en la pantalla de tu celular súper fácil:</strong><br/>
+      • <strong>Android (Chrome):</strong> Toca el botón dorado <em>"Guardar en Pantalla Principal"</em> (o el menú <strong>⋮ → Instalar aplicación</strong>).<br/>
+      • <strong>iPhone (Safari):</strong> Toca abajo el botón <strong>Compartir ⬆️</strong> y luego <strong>"Agregar a pantalla de inicio ➕"</strong>.
+    </div>
+
+    <div class="dl-grid">
+      <div class="btn-stack">
+        <button type="button" id="btn-pwa-install" class="dl-btn dl-primary" style="display:none;">
+          📲 Guardar BodyChisp en Pantalla de mi Celular (1 Toque)
+        </button>
+
+        <a href="index.html" class="dl-btn dl-dark">
+          ✨ Abrir Aplicación BodyChisp Ahora →
+        </a>
+
+        <div class="share-row">
+          <button type="button" id="btn-native-share" class="dl-btn dl-green">
+            💬 Compartir por WhatsApp
+          </button>
+          <button type="button" id="btn-copy-link" class="dl-btn dl-outline">
+            📋 Copiar Link
+          </button>
+        </div>
+
+        <a href="BodyChisp-Movil-Portable.html" download="BodyChisp-App.html" class="dl-btn dl-outline">
+          ⬇️ Bajar Archivo Offline Directo (.HTML)
+        </a>
+      </div>
+
+      <div class="qr-card">
+        <div id="qr-target"></div>
+        <strong style="font-size:0.76rem;">Escanea para abrir en celular</strong>
+        <span id="qr-url-text" class="qr-url"></span>
+      </div>
+    </div>
+  </main>
+
+  <script type="module">
+    import { renderQrSvg } from './js/qr.js';
+
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    const PUBLIC_URL = 'https://chispippen.github.io/bodychisp/';
+    const shareUrl = location.protocol === 'https:'
+      ? location.href.replace(/\/descargar\.html.*$/, '/')
+      : PUBLIC_URL;
+
+    document.getElementById('qr-target').innerHTML = renderQrSvg(shareUrl, 170);
+    document.getElementById('qr-url-text').textContent = shareUrl;
+
+    const ua = navigator.userAgent || '';
+    const isIOS = /iPad|iPhone|iPod/.test(ua);
+    if (isIOS) {
+      document.getElementById('smart-device-guide').innerHTML =
+        '<strong>📱 Estás en iPhone:</strong> Para dejar el ícono dorado de <strong>BodyChisp</strong> en tu pantalla en 5 segundos:<br/>' +
+        '1️⃣ Toca el ícono <strong>Compartir ⬆️</strong> en la barra de Safari · 2️⃣ Elige <strong>"Agregar a pantalla de inicio ➕"</strong>.';
+    }
+
+    let deferred = null;
+    const installBtn = document.getElementById('btn-pwa-install');
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferred = e;
+      installBtn.style.display = 'flex';
+    });
+    installBtn.addEventListener('click', async () => {
+      if (!deferred) return;
+      deferred.prompt();
+      await deferred.userChoice;
+      deferred = null;
+    });
+
+    document.getElementById('btn-native-share').addEventListener('click', () => {
+      const msg =
+        '✨ Te comparto *BodyChisp* (inspirada en el Hombre de Vitruvio de Da Vinci) para rehabilitar y fortalecer músculos y ligamentos.\n\n📲 Ábrela y guárdala en la pantalla de tu celular aquí:\n' +
+        shareUrl;
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+    });
+
+    const copyBtn = document.getElementById('btn-copy-link');
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        copyBtn.textContent = '✓ ¡Link Copiado!';
+        setTimeout(() => { copyBtn.textContent = '📋 Copiar Link'; }, 2200);
+      } catch {}
+    });
+  </script>
+</body>
+</html>

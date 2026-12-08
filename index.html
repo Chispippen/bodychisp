@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#1b130c" />
+  <meta name="description" content="BodyChisp — Atlas anatómico HD interactivo inspirado en el Hombre de Vitruvio de Leonardo da Vinci para rehabilitar y fortalecer músculos, tendones y ligamentos." />
+
+  <!-- Soporte Nativo PWA para iOS y Android -->
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="BodyChisp" />
+
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles/main.css" />
+  <title>BodyChisp · Anatomía Vitruviana HD, Rehabilitación y Fortalecimiento</title>
+</head>
+<body>
+
+  <!-- ====================================================================
+       PANTALLA 1: PORTADA INSPIRADA EN EL HOMBRE DE VITRUVIO DE DA VINCI
+       ==================================================================== -->
+  <section id="cover-screen" class="bc-screen" aria-label="Portada BodyChisp">
+    <header class="cover-topbar">
+      <span id="cover-codex-greeting" class="cover-codex-tag">Codex Vitruvianus · BodyChisp</span>
+      <div class="cover-top-actions">
+        <button type="button" id="btn-cover-sponsor" class="bc-pill-btn bc-pill-gold">
+          <span>💼</span>
+          <span>Anúnciate / Contacto</span>
+        </button>
+        <button type="button" id="btn-cover-share" class="bc-pill-btn">
+          <span>🔗</span>
+          <span>Compartir</span>
+        </button>
+        <a href="descargar.html" id="btn-cover-download" class="bc-pill-btn" style="text-decoration:none;">
+          <span>⬇️</span>
+          <span>Descargar App</span>
+        </a>
+        <button type="button" id="btn-cover-phone" class="bc-pill-btn">
+          <span>📱</span>
+          <span>Guardar en Celular</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="cover-hero">
+      <div class="cover-title-wrap">
+        <h1 class="cover-brand-title">BodyChisp</h1>
+        <p id="cover-subtitle-text" class="cover-subtitle">El Cuerpo de Vitruvio · Rehabilitar y Fortalecer</p>
+      </div>
+
+      <div id="cover-figure-trigger"
+           class="cover-vitruvian-card"
+           role="button"
+           tabindex="0"
+           aria-label="Dar clic al Hombre de Vitruvio para entrar libremente al explorador anatómico">
+        <img src="assets/vitruvian-cover.jpg"
+             alt="Figura estilo Hombre de Vitruvio de Da Vinci — Portada BodyChisp"
+             class="cover-vitruvian-img" />
+        <div class="cover-compass-ring" aria-hidden="true"></div>
+        <div class="cover-tap-badge">✨ Toca la figura para explorar el cuerpo</div>
+      </div>
+
+      <div class="cover-cta-row">
+        <button type="button" id="btn-enter-explorer" class="bc-primary-cta">
+          Explorar Cuerpo Libremente
+        </button>
+        <button type="button" id="btn-cover-symptom" class="bc-pill-btn bc-pill-gold" style="padding:10px 16px;">
+          <span>❓</span>
+          <span>¿No sabes exactamente dónde te duele?</span>
+        </button>
+      </div>
+
+      <!-- Filtro OPCIONAL por Deporte, Vida Cotidiana o Dolores de Espalda -->
+      <details id="cover-sport-details" class="cover-sport-details">
+        <summary class="cover-sport-summary">
+          ⚡ Opcional: Entrar por Deporte, Vida Cotidiana o Dolores de Espalda ▾
+        </summary>
+        <div id="cover-sport-grid" class="cover-sport-grid"></div>
+      </details>
+    </div>
+
+    <footer class="cover-footer-wrap">
+      <button type="button" id="btn-cover-banner-ad" class="cover-sponsor-strip">
+        💼 ¿Vendes proteínas, suplementos, medicamentos de libre venta o tienes clínica? <strong>Anúnciate aquí en BodyChisp →</strong>
+      </button>
+      <button type="button" id="btn-cover-whatsapp-share" class="cover-whatsapp-btn">
+        <span>💬</span>
+        <span>Compartir por medio de WhatsApp</span>
+      </button>
+      <div class="cover-footer-note">
+        Zoom HD Multi-Nivel: mientras más te acerques al cuerpo o al brazo, más músculos y ligamentos profundos podrás elegir con nitidez.
+      </div>
+    </footer>
+  </section>
+
+  <!-- ====================================================================
+       PANTALLA 2: EXPLORADOR ANATÓMICO HD MULTI-NIVEL CON ZOOM PROGRESIVO
+       ==================================================================== -->
+  <main id="explorer-screen" class="bc-screen is-hidden" aria-label="Explorador Anatómico Interactivo">
+
+    <!-- Barra Superior -->
+    <header class="explorer-header">
+      <div class="header-brand-group">
+        <button type="button" id="btn-back-cover" class="bc-glass-btn" title="Volver a la portada">
+          <span>←</span>
+          <span class="bc-brand-mini">BodyChisp</span>
+        </button>
+      </div>
+
+      <div class="view-toggle-group" role="tablist" aria-label="Cambiar vista del cuerpo">
+        <button type="button" id="btn-view-frontal" class="view-toggle-btn is-active" role="tab" aria-selected="true">
+          Frontal
+        </button>
+        <button type="button" id="btn-view-posterior" class="view-toggle-btn" role="tab" aria-selected="false">
+          Espalda
+        </button>
+      </div>
+
+      <div class="header-actions-group">
+        <button type="button" id="btn-open-symptom" class="bc-glass-btn" title="¿No sabes exactamente dónde te duele? Guía de hasta 3 opciones" style="border-color:rgba(235,186,98,0.7);">
+          <span>❓</span>
+          <span class="bc-brand-text-hide-sm">¿Dónde duele?</span>
+        </button>
+        <button type="button" id="btn-open-search" class="bc-glass-btn" title="Buscar entre las 54 zonas de músculos y ligamentos">
+          <span>🔍</span>
+          <span class="bc-brand-text-hide-sm">Buscar</span>
+        </button>
+        <button type="button" id="btn-open-plan" class="bc-glass-btn" title="Mi Plan Guardado">
+          <span>⭐</span>
+          <span id="plan-count-badge">0</span>
+        </button>
+        <button type="button" id="btn-open-sponsor" class="bc-glass-btn" title="Publicidad, Proteínas y Contacto Comercial">
+          <span>💼</span>
+        </button>
+        <button type="button" id="btn-open-phone" class="bc-glass-btn" title="Descargar o instalar en mi teléfono">
+          <span>📱</span>
+        </button>
+        <button type="button" id="btn-toggle-theme" class="bc-glass-btn" title="Cambiar modo pergamino / noche">
+          <span id="theme-icon">🌙</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Indicador Dinámico de Lupa / Micro-Anatomía HD -->
+    <div id="focus-banner" class="focus-status-banner" aria-live="polite">
+      <span class="focus-dot"></span>
+      <span id="focus-banner-text">Lupa 1.0x · Acércate haciendo zoom para enfocar músculos y ligamentos</span>
+    </div>
+
+    <!-- Chip discreto solo cuando el usuario eligió un Deporte / Vida Cotidiana / Espalda opcional -->
+    <div id="active-sport-banner" class="active-sport-banner is-hidden">
+      <span id="active-sport-label">🦴 Actividad</span>
+      <button type="button" id="btn-clear-sport" class="clear-sport-btn">✕ Zoom libre</button>
+    </div>
+
+    <!-- Botón emergente al acercarse a la Espalda: abre la Lámina de 20 Ejercicios de Espalda -->
+    <button type="button" id="btn-back-lamina" class="bc-back-lamina-btn is-hidden">
+      <span>📋</span>
+      <span>Ejercicios de Espalda</span>
+    </button>
+    <img id="preload-back-lamina" src="assets/lamina-ejercicios-espalda.jpg" alt="" class="is-hidden" />
+
+    <!-- Lienzo HD con soporte Pinch-to-Zoom (móvil), Rueda del Mouse y Arrastre -->
+    <div id="zoom-viewport">
+      <div id="zoom-stage">
+        <img id="img-frontal"
+             src="assets/vitruvian-frontal.jpg"
+             alt="Anatomía Vitruviana Frontal HD — Músculos y Ligamentos"
+             class="anatomy-plate-img"
+             draggable="false" />
+        <img id="img-posterior"
+             src="assets/vitruvian-posterior.jpg"
+             alt="Anatomía Vitruviana Posterior HD — Espalda, Músculos y Ligamentos"
+             class="anatomy-plate-img is-hidden-view"
+             draggable="false" />
+
+        <svg id="anatomy-leaders-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <div id="anatomy-pins-layer"></div>
+      </div>
+    </div>
+
+    <!-- Botón Flotante OPCIONAL en esquina inferior izquierda: Calendario de Rachas y Gráfica de Dolor -->
+    <button type="button"
+            id="btn-open-journal"
+            class="bc-floating-journal-btn"
+            title="Bitácora opcional: Calendario de rachas y gráfica de evolución del dolor">
+      <span>📈</span>
+      <span class="journal-btn-label">Bitácora</span>
+      <span id="journal-streak-pill" class="journal-streak-pill is-hidden">🔥0</span>
+    </button>
+
+    <!-- Controles Inferiores: Regiones Rápidas, Filtros de Tejido y Barra de Zoom HD hasta 5.8x -->
+    <div class="explorer-dock">
+      <div id="quick-regions-row" class="dock-scroll-row" aria-label="Zonas rápidas de acercamiento"></div>
+
+      <div id="tissue-filters-row" class="dock-scroll-row" aria-label="Filtrar por tipo de estructura">
+        <button type="button" class="filter-chip is-active" data-filter="all">Todo el Cuerpo (54)</button>
+        <button type="button" class="filter-chip" data-filter="musculo">● Músculos</button>
+        <button type="button" class="filter-chip" data-filter="ligamento">◆ Ligamentos, Tendones y Fascia</button>
+        <button type="button" class="filter-chip" data-filter="articulacion">◎ Columna, Discos y Articulaciones</button>
+      </div>
+
+      <div class="dock-bottom-bar">
+        <div class="zoom-controls">
+          <button type="button" id="btn-zoom-out" class="zoom-step-btn" aria-label="Alejar zoom">−</button>
+          <input type="range" id="zoom-slider" min="1" max="5.8" step="0.05" value="1" aria-label="Nivel de zoom anatómico HD" />
+          <button type="button" id="btn-zoom-in" class="zoom-step-btn" aria-label="Acercar zoom">+</button>
+          <span id="zoom-readout" class="zoom-readout">1.0x</span>
+          <button type="button" id="btn-zoom-reset" class="filter-chip" title="Restablecer vista completa">1:1</button>
+        </div>
+
+        <div class="legend-inline">
+          <span><i class="legend-dot" style="background:#b63d28"></i>Músculo</span>
+          <span><i class="legend-dot" style="background:#1c6e7a"></i>Ligamento</span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ====================================================================
+       MODAL ANATÓMICO: SEMÁFORO DE DOLOR + ANTECEDENTES + REHABILITAR / FORTALECER
+       ==================================================================== -->
+  <div id="anatomy-modal" class="bc-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="anatomy-sheet-title">
+    <div class="bc-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <div>
+          <div class="sheet-badge-row">
+            <span id="anatomy-tissue-badge" class="tissue-badge">Ligamento</span>
+          </div>
+          <h2 id="anatomy-sheet-title" class="sheet-title">Parte del Cuerpo</h2>
+          <p id="anatomy-sheet-latin" class="sheet-latin">Nomenclatura anatómica</p>
+        </div>
+        <div class="sheet-header-btns">
+          <button type="button" id="btn-save-plan" class="icon-circle-btn" title="Guardar esta zona en Mi Plan">⭐</button>
+          <button type="button" id="btn-close-anatomy" class="icon-circle-btn" aria-label="Cerrar panel">✕</button>
+        </div>
+      </div>
+      <div id="anatomy-sheet-body" class="sheet-body"></div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       MODAL DE UTILIDADES: ¿DÓNDE ME DUELE?, BITÁCORA, PUBLICIDAD, BUSCADOR Y MÓVIL
+       ==================================================================== -->
+  <div id="utility-modal" class="bc-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="utility-sheet-title">
+    <div class="bc-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <div>
+          <h2 id="utility-sheet-title" class="sheet-title">BodyChisp</h2>
+          <p id="utility-sheet-sub" class="sheet-latin"></p>
+        </div>
+        <div class="sheet-header-btns">
+          <button type="button" id="btn-close-utility" class="icon-circle-btn" aria-label="Cerrar ventana">✕</button>
+        </div>
+      </div>
+      <div id="utility-sheet-body" class="sheet-body"></div>
+    </div>
+  </div>
+
+  <div id="bc-toast" class="bc-toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

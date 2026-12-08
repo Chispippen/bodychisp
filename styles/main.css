@@ -1,0 +1,2635 @@
+/* ==========================================================================
+   BodyChisp — Hoja de Estilos Maestra "Codex Vitruviano Interactivo"
+   Diseño Mobile-First PWA + Escritorio de Alta Precisión
+   ========================================================================== */
+
+:root {
+  --bg-deep: #1b130c;
+  --bg-parchment: #f2e3c6;
+  --bg-parchment-light: #fbf3e2;
+  --bg-parchment-card: rgba(251, 243, 226, 0.96);
+  --bg-glass: rgba(32, 22, 13, 0.84);
+  --bg-glass-light: rgba(249, 238, 214, 0.9);
+
+  --ink-primary: #26180d;
+  --ink-secondary: #5c422a;
+  --ink-muted: #7d6145;
+  --ink-on-dark: #f7ebd2;
+  --ink-gold: #d8a756;
+
+  --accent-sanguine: #b63d28;
+  --accent-sanguine-soft: rgba(182, 61, 40, 0.14);
+  --accent-rehab: #1c6e7a;
+  --accent-rehab-soft: rgba(28, 110, 122, 0.14);
+  --accent-joint: #8e5b18;
+  --accent-gold-border: #c5a067;
+
+  --border-codex: rgba(135, 100, 56, 0.36);
+  --shadow-lg: 0 20px 50px rgba(15, 9, 4, 0.42);
+  --shadow-card: 0 6px 20px rgba(42, 26, 12, 0.12);
+
+  --font-display: 'Cinzel', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+  --font-serif: 'Cormorant Garamond', 'Palatino Linotype', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+body.theme-night {
+  --bg-parchment: #1e160f;
+  --bg-parchment-light: #281e15;
+  --bg-parchment-card: rgba(37, 27, 19, 0.97);
+  --bg-glass-light: rgba(34, 25, 17, 0.92);
+  --ink-primary: #f5e7cc;
+  --ink-secondary: #d4bc94;
+  --ink-muted: #a98e67;
+  --border-codex: rgba(216, 167, 86, 0.28);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--bg-deep);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input {
+  font-family: inherit;
+}
+
+/* ==========================================================================
+   1. PORTADA VITRUVIANA (#cover-screen)
+   ========================================================================== */
+.bc-screen {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bc-screen.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(1.06);
+}
+
+#cover-screen {
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(14px + var(--safe-top)) 18px calc(18px + var(--safe-bottom));
+  background:
+    radial-gradient(circle at 50% 44%, rgba(216, 167, 86, 0.18) 0%, rgba(27, 19, 12, 0.95) 72%),
+    linear-gradient(180deg, #1a120b 0%, #120c07 100%);
+  color: var(--ink-on-dark);
+  overflow-y: auto;
+}
+
+.cover-topbar {
+  width: 100%;
+  max-width: 960px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.cover-codex-tag {
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-gold);
+  opacity: 0.9;
+}
+
+.bc-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(216, 167, 86, 0.42);
+  background: rgba(255, 244, 220, 0.08);
+  color: var(--ink-on-dark);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  backdrop-filter: blur(8px);
+}
+
+.bc-pill-btn:hover {
+  background: rgba(216, 167, 86, 0.22);
+  border-color: var(--ink-gold);
+  transform: translateY(-1px);
+}
+
+.cover-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 560px;
+  width: 100%;
+  margin: auto 0;
+  gap: 12px;
+}
+
+.cover-title-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.cover-brand-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.1rem, 5.5vw, 3.35rem);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  background: linear-gradient(180deg, #fff6df 0%, #e4be78 60%, #b88437 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 4px 24px rgba(216, 167, 86, 0.22);
+}
+
+.cover-subtitle {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(1rem, 2.5vw, 1.22rem);
+  font-style: italic;
+  color: #dec7a1;
+  letter-spacing: 0.03em;
+}
+
+/* Medallón Interactivo del Hombre de Vitruvio */
+.cover-vitruvian-card {
+  position: relative;
+  width: min(74vw, 330px);
+  aspect-ratio: 3 / 4;
+  border-radius: 18px;
+  overflow: hidden;
+  cursor: pointer;
+  border: 2px solid rgba(216, 167, 86, 0.6);
+  box-shadow:
+    0 20px 55px rgba(0, 0, 0, 0.65),
+    0 0 0 6px rgba(216, 167, 86, 0.09);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.35s ease;
+}
+
+@media (min-height: 820px) {
+  .cover-vitruvian-card {
+    width: min(76vw, 375px);
+  }
+}
+
+.cover-vitruvian-card:hover {
+  transform: scale(1.025);
+  box-shadow:
+    0 24px 65px rgba(0, 0, 0, 0.75),
+    0 0 32px rgba(216, 167, 86, 0.35);
+}
+
+.cover-vitruvian-card:active {
+  transform: scale(0.985);
+}
+
+.cover-vitruvian-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  filter: contrast(1.04) saturate(1.05);
+}
+
+.cover-compass-ring {
+  position: absolute;
+  inset: 8%;
+  border-radius: 50%;
+  border: 1px dashed rgba(182, 61, 40, 0.42);
+  pointer-events: none;
+  animation: slowSpin 38s linear infinite;
+}
+
+@keyframes slowSpin {
+  to { transform: rotate(360deg); }
+}
+
+.cover-tap-badge {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 7px 15px;
+  border-radius: 999px;
+  background: rgba(28, 19, 11, 0.88);
+  border: 1px solid rgba(216, 167, 86, 0.72);
+  color: #fdf2da;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  animation: gentlePulse 2.4s ease-in-out infinite;
+}
+
+@keyframes gentlePulse {
+  0%, 100% { transform: translateX(-50%) scale(1); }
+  50% { transform: translateX(-50%) scale(1.04); box-shadow: 0 6px 24px rgba(216, 167, 86, 0.45); }
+}
+
+.cover-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.bc-primary-cta {
+  padding: 12px 26px;
+  border-radius: 999px;
+  border: 1px solid #f2cc85;
+  background: linear-gradient(135deg, #d7a450 0%, #a56e23 100%);
+  color: #1a1108;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.88rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 10px 26px rgba(181, 123, 39, 0.36);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.bc-primary-cta:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px rgba(215, 164, 80, 0.48);
+}
+
+.cover-footer-note {
+  font-size: 0.74rem;
+  color: rgba(235, 215, 180, 0.65);
+  text-align: center;
+  max-width: 480px;
+}
+
+/* ==========================================================================
+   2. EXPLORADOR ANATÓMICO CON ZOOM Y DESENFOQUE PROGRESIVO
+   ========================================================================== */
+#explorer-screen {
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(circle at 50% 50%, #302216 0%, #160f09 100%);
+}
+
+/* Barra superior flotante */
+.explorer-header {
+  position: absolute;
+  top: calc(10px + var(--safe-top));
+  left: 12px;
+  right: 12px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.explorer-header > * {
+  pointer-events: auto;
+}
+
+.header-brand-group,
+.header-actions-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.bc-glass-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(216, 167, 86, 0.38);
+  background: var(--bg-glass);
+  color: var(--ink-on-dark);
+  font-size: 0.79rem;
+  font-weight: 600;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+  transition: all 0.18s ease;
+}
+
+.bc-glass-btn:hover {
+  border-color: var(--ink-gold);
+  background: rgba(54, 38, 22, 0.92);
+}
+
+.bc-brand-mini {
+  font-family: var(--font-display);
+  letter-spacing: 0.06em;
+  color: #f3d49b;
+}
+
+/* Selector Vista Frontal / Vista Posterior */
+.view-toggle-group {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--bg-glass);
+  border: 1px solid rgba(216, 167, 86, 0.38);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+}
+
+.view-toggle-btn {
+  height: 32px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: rgba(247, 235, 210, 0.75);
+  font-size: 0.77rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.view-toggle-btn.is-active {
+  background: linear-gradient(135deg, #d7a450 0%, #aa7326 100%);
+  color: #1c1209;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+/* Indicador de Lupa / Estado de Enfoque */
+.focus-status-banner {
+  position: absolute;
+  top: calc(56px + var(--safe-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 19;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(26, 18, 11, 0.84);
+  border: 1px solid rgba(216, 167, 86, 0.34);
+  color: #efe0c2;
+  font-size: 0.74rem;
+  white-space: nowrap;
+  max-width: calc(100vw - 24px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  backdrop-filter: blur(8px);
+  transition: border-color 0.25s ease, background 0.25s ease;
+}
+
+.focus-status-banner.is-focused {
+  border-color: rgba(58, 178, 152, 0.75);
+  background: rgba(18, 42, 39, 0.88);
+  color: #dcfff6;
+}
+
+.focus-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #d8a756;
+  flex-shrink: 0;
+}
+
+.focus-status-banner.is-focused .focus-dot {
+  background: #3ee0bc;
+  box-shadow: 0 0 8px #3ee0bc;
+}
+
+/* Lienzo Interactivo con Pinch-Zoom y Pan */
+#zoom-viewport {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#zoom-viewport.is-dragging {
+  cursor: grabbing;
+}
+
+#zoom-stage {
+  position: relative;
+  /* Mantiene proporción exacta 1792:2400 (3:4) en alta definición sin borrosidad GPU al hacer zoom */
+  height: min(84vh, 780px);
+  aspect-ratio: 896 / 1200;
+  transform-origin: 50% 50%;
+  border-radius: 14px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
+}
+
+@media (max-width: 640px) {
+  #zoom-stage {
+    width: min(92vw, 430px);
+    height: auto;
+  }
+}
+
+.anatomy-plate-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  border-radius: 14px;
+  pointer-events: none;
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: high-quality;
+  filter: contrast(1.06) saturate(1.04);
+  transition: opacity 0.38s ease;
+}
+
+.anatomy-plate-img.is-hidden-view {
+  opacity: 0;
+}
+
+/* SVG de líneas guía estilo códice */
+#anatomy-leaders-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.bc-leader-line {
+  stroke: #4c2e18;
+  stroke-width: 0.2;
+  stroke-dasharray: 0.55 0.35;
+  transition: opacity 0.2s ease, stroke 0.2s ease;
+}
+
+.bc-leader-line.type-ligamento {
+  stroke: #185e6b;
+}
+
+.bc-leader-line.type-musculo {
+  stroke: #9b311f;
+}
+
+.bc-leader-line.is-sharp {
+  stroke-dasharray: none;
+  stroke-width: 0.23;
+}
+
+/* Capa de Pines y Palabras Anatómicas Difuminadas -> Enfocadas */
+#anatomy-pins-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.bc-pin-dot {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  margin-top: -6px;
+  border-radius: 50%;
+  border: 1.8px solid #fff5e1;
+  background: var(--accent-sanguine);
+  box-shadow: 0 0 0 3px rgba(182, 61, 40, 0.26);
+  transform: scale(var(--pin-counter-scale, 1));
+  pointer-events: auto;
+  cursor: pointer;
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.bc-pin-dot.type-ligamento {
+  background: var(--accent-rehab);
+  box-shadow: 0 0 0 3px rgba(28, 110, 122, 0.28);
+}
+
+.bc-pin-dot.type-articulacion {
+  background: var(--accent-joint);
+  box-shadow: 0 0 0 3px rgba(142, 91, 24, 0.28);
+}
+
+.bc-pin-dot:hover,
+.bc-pin-dot.is-highlighted {
+  box-shadow: 0 0 0 6px rgba(216, 167, 86, 0.62);
+  z-index: 5;
+}
+
+/* Etiquetas / Palabras del cuerpo (difuminadas de lejos, nítidas y clicables al acercar zoom) */
+.bc-body-label {
+  position: absolute;
+  pointer-events: auto;
+  cursor: pointer;
+  padding: 3.5px 8px;
+  border-radius: 999px;
+  background: rgba(251, 242, 222, 0.91);
+  border: 1px solid rgba(114, 79, 41, 0.45);
+  color: #27180c;
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 11px;
+  line-height: 1.15;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(27, 17, 7, 0.16);
+  transform-origin: center center;
+  transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.bc-body-label.align-right {
+  transform: translate(-100%, -50%) scale(var(--label-counter-scale, 1));
+  transform-origin: right center;
+}
+
+.bc-body-label.align-left {
+  transform: translate(0%, -50%) scale(var(--label-counter-scale, 1));
+  transform-origin: left center;
+}
+
+.bc-body-label.align-center {
+  transform: translate(-50%, -50%) scale(var(--label-counter-scale, 1));
+  transform-origin: center center;
+}
+
+.bc-body-label .bc-label-tag {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  margin-right: 4px;
+  vertical-align: middle;
+  background: var(--accent-sanguine);
+}
+
+.bc-body-label.type-ligamento .bc-label-tag {
+  background: var(--accent-rehab);
+  border-radius: 1.5px;
+  transform: rotate(45deg);
+}
+
+.bc-body-label.type-articulacion .bc-label-tag {
+  background: var(--accent-joint);
+}
+
+.bc-body-label.is-focused-ready {
+  background: #fff9eb;
+  border-color: #8c5c23;
+  box-shadow: 0 4px 14px rgba(26, 16, 6, 0.26);
+}
+
+.bc-body-label.is-focused-ready:hover {
+  background: #26180d;
+  color: #fbf0d8;
+  border-color: #d8a756;
+  z-index: 12;
+}
+
+.bc-pin-filtered-out {
+  display: none !important;
+}
+
+/* ==========================================================================
+   3. CONTROLES INFERIORES DE ZOOM, FILTROS Y REGIONES RÁPIDAS
+   ========================================================================== */
+.explorer-dock {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: calc(10px + var(--safe-bottom));
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  pointer-events: none;
+}
+
+.explorer-dock > * {
+  pointer-events: auto;
+}
+
+.dock-scroll-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: min(940px, 100%);
+  overflow-x: auto;
+  padding: 2px 4px;
+  scrollbar-width: none;
+}
+
+.dock-scroll-row::-webkit-scrollbar {
+  display: none;
+}
+
+.region-chip,
+.filter-chip {
+  flex-shrink: 0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(216, 167, 86, 0.32);
+  background: rgba(28, 19, 12, 0.84);
+  color: #efe0c5;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: all 0.18s ease;
+}
+
+.region-chip:hover,
+.filter-chip:hover,
+.filter-chip.is-active,
+.region-chip.is-active {
+  background: rgba(216, 167, 86, 0.25);
+  border-color: #e4b769;
+  color: #fff8ea;
+}
+
+.dock-bottom-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: min(620px, 100%);
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: var(--bg-glass);
+  border: 1px solid rgba(216, 167, 86, 0.4);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+
+.zoom-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+}
+
+.zoom-step-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid rgba(216, 167, 86, 0.45);
+  background: rgba(255, 244, 220, 0.09);
+  color: #fdf1d9;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.zoom-step-btn:hover {
+  background: rgba(216, 167, 86, 0.26);
+}
+
+#zoom-slider {
+  flex: 1;
+  accent-color: #d8a756;
+  cursor: pointer;
+  height: 5px;
+}
+
+.zoom-readout {
+  min-width: 42px;
+  text-align: center;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #f4d397;
+  font-variant-numeric: tabular-nums;
+}
+
+.legend-inline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.69rem;
+  color: #dfd0b4;
+}
+
+@media (max-width: 560px) {
+  .legend-inline {
+    display: none;
+  }
+  .bc-brand-text-hide-sm {
+    display: none;
+  }
+}
+
+.legend-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  margin-right: 3px;
+}
+
+/* ==========================================================================
+   4. PANEL MODAL / BOTTOM SHEET: REHABILITAR vs FORTALECER + EJERCICIOS
+   ========================================================================== */
+.bc-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(12, 8, 4, 0.68);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+@media (min-width: 768px) {
+  .bc-modal-backdrop {
+    align-items: center;
+    padding: 20px;
+  }
+}
+
+.bc-modal-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.bc-sheet {
+  width: 100%;
+  max-width: 760px;
+  max-height: 90vh;
+  background: var(--bg-parchment-card);
+  color: var(--ink-primary);
+  border-radius: 24px 24px 0 0;
+  border: 1.5px solid var(--accent-gold-border);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transform: translateY(28px);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (min-width: 768px) {
+  .bc-sheet {
+    border-radius: 22px;
+    max-height: 86vh;
+  }
+}
+
+.bc-modal-backdrop.is-open .bc-sheet {
+  transform: translateY(0);
+}
+
+.sheet-handle {
+  width: 42px;
+  height: 4px;
+  border-radius: 99px;
+  background: rgba(125, 97, 69, 0.38);
+  margin: 9px auto 2px;
+  flex-shrink: 0;
+}
+
+.sheet-header {
+  padding: 12px 20px 14px;
+  border-bottom: 1px solid var(--border-codex);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sheet-badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 5px;
+}
+
+.tissue-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: var(--accent-sanguine-soft);
+  color: var(--accent-sanguine);
+}
+
+.tissue-badge.type-ligamento {
+  background: var(--accent-rehab-soft);
+  color: var(--accent-rehab);
+}
+
+.tissue-badge.type-articulacion {
+  background: rgba(142, 91, 24, 0.15);
+  color: var(--accent-joint);
+}
+
+.sheet-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 2.8vw, 1.48rem);
+  line-height: 1.25;
+  color: var(--ink-primary);
+}
+
+.sheet-latin {
+  margin: 2px 0 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.95rem;
+  color: var(--ink-muted);
+}
+
+.sheet-header-btns {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.icon-circle-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--border-codex);
+  background: rgba(180, 145, 94, 0.12);
+  color: var(--ink-primary);
+  font-size: 1rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.18s ease;
+}
+
+.icon-circle-btn:hover {
+  background: rgba(180, 145, 94, 0.28);
+}
+
+.icon-circle-btn.is-saved {
+  background: #d8a756;
+  color: #1f140a;
+  border-color: #a97728;
+}
+
+.sheet-body {
+  padding: 16px 20px calc(22px + var(--safe-bottom));
+  overflow-y: auto;
+  user-select: text;
+}
+
+/* Tarjeta resumen anatómico y lesiones */
+.anatomy-summary-box {
+  padding: 12px 15px;
+  border-radius: 14px;
+  background: rgba(186, 150, 96, 0.12);
+  border: 1px solid var(--border-codex);
+  margin-bottom: 16px;
+  font-size: 0.86rem;
+  line-height: 1.48;
+  color: var(--ink-secondary);
+}
+
+.anatomy-summary-box strong {
+  color: var(--ink-primary);
+}
+
+/* Opciones principales: REHABILITAR vs FORTALECER */
+.choice-prompt-title {
+  margin: 0 0 12px;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  text-align: center;
+  letter-spacing: 0.05em;
+  color: var(--ink-primary);
+}
+
+.mode-choice-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+@media (max-width: 540px) {
+  .mode-choice-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.mode-choice-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  padding: 18px;
+  border-radius: 18px;
+  border: 2px solid var(--border-codex);
+  background: var(--bg-parchment-light);
+  color: var(--ink-primary);
+  cursor: pointer;
+  box-shadow: var(--shadow-card);
+  transition: all 0.22s ease;
+}
+
+.mode-choice-card:hover {
+  transform: translateY(-3px);
+}
+
+.mode-choice-card.card-rehab {
+  border-color: rgba(28, 110, 122, 0.55);
+}
+
+.mode-choice-card.card-rehab:hover {
+  border-color: var(--accent-rehab);
+  box-shadow: 0 12px 28px rgba(28, 110, 122, 0.22);
+}
+
+.mode-choice-card.card-strength {
+  border-color: rgba(182, 61, 40, 0.55);
+}
+
+.mode-choice-card.card-strength:hover {
+  border-color: var(--accent-sanguine);
+  box-shadow: 0 12px 28px rgba(182, 61, 40, 0.22);
+}
+
+.mode-card-icon {
+  font-size: 1.7rem;
+  margin-bottom: 8px;
+}
+
+.mode-card-heading {
+  font-family: var(--font-display);
+  font-size: 1.16rem;
+  font-weight: 700;
+  margin: 0 0 6px;
+}
+
+.card-rehab .mode-card-heading {
+  color: var(--accent-rehab);
+}
+
+.card-strength .mode-card-heading {
+  color: var(--accent-sanguine);
+}
+
+.mode-card-desc {
+  margin: 0 0 12px;
+  font-size: 0.83rem;
+  line-height: 1.45;
+  color: var(--ink-secondary);
+}
+
+.mode-card-cta {
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.79rem;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 999px;
+}
+
+.card-rehab .mode-card-cta {
+  background: var(--accent-rehab);
+  color: #ffffff;
+}
+
+.card-strength .mode-card-cta {
+  background: var(--accent-sanguine);
+  color: #ffffff;
+}
+
+/* Barra de cambio rápido entre Rehabilitar y Fortalecer */
+.mode-tabs-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.mode-tabs-switch {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(150, 114, 67, 0.16);
+  border: 1px solid var(--border-codex);
+}
+
+.mode-tab-btn {
+  padding: 7px 15px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.mode-tab-btn.active-rehab {
+  background: var(--accent-rehab);
+  color: #fff;
+}
+
+.mode-tab-btn.active-strength {
+  background: var(--accent-sanguine);
+  color: #fff;
+}
+
+/* Lista de Ejercicios con Imagen en Pequeño Interactiva */
+.exercise-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.exercise-card {
+  border-radius: 16px;
+  border: 1px solid var(--border-codex);
+  background: var(--bg-parchment-light);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.exercise-card:hover {
+  border-color: var(--accent-gold-border);
+}
+
+.exercise-card.is-completed {
+  border-color: #2c8a6b;
+  background: rgba(44, 138, 107, 0.08);
+}
+
+.exercise-card-main {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 11px 13px;
+  cursor: pointer;
+}
+
+.exercise-thumb-box {
+  position: relative;
+  width: 88px;
+  height: 88px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 3px 10px rgba(38, 24, 13, 0.14);
+}
+
+.bc-pose-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.thumb-zoom-hint {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: rgba(36, 23, 12, 0.76);
+  color: #faeacc;
+  font-size: 0.62rem;
+  font-weight: 600;
+}
+
+.exercise-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.exercise-top-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 3px;
+}
+
+.exercise-num {
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(164, 124, 68, 0.18);
+  color: var(--ink-secondary);
+}
+
+.exercise-dose {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--accent-rehab);
+}
+
+.mode-strength .exercise-dose {
+  color: var(--accent-sanguine);
+}
+
+.exercise-level-pill {
+  font-size: 0.67rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(182, 61, 40, 0.12);
+  color: var(--accent-sanguine);
+}
+
+.exercise-title {
+  margin: 0 0 4px;
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+  line-height: 1.25;
+}
+
+.exercise-short-desc {
+  margin: 0;
+  font-size: 0.81rem;
+  line-height: 1.42;
+  color: var(--ink-secondary);
+}
+
+.exercise-expand-indicator {
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+  padding-left: 4px;
+  transition: transform 0.22s ease;
+}
+
+.exercise-card.is-expanded .exercise-expand-indicator {
+  transform: rotate(180deg);
+}
+
+/* Panel Interactivo Ampliado al dar clic a un ejercicio */
+.exercise-coach-drawer {
+  display: none;
+  padding: 14px;
+  border-top: 1px dashed var(--border-codex);
+  background: rgba(185, 149, 94, 0.1);
+}
+
+.exercise-card.is-expanded .exercise-coach-drawer {
+  display: grid;
+  grid-template-columns: 175px 1fr;
+  gap: 16px;
+  align-items: center;
+}
+
+@media (max-width: 540px) {
+  .exercise-card.is-expanded .exercise-coach-drawer {
+    grid-template-columns: 1fr;
+  }
+}
+
+.coach-stage-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+}
+
+.coach-large-svg-box {
+  width: 168px;
+  height: 168px;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 8px 20px rgba(27, 16, 7, 0.18);
+}
+
+.coach-details {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.coach-tip-box {
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: rgba(28, 110, 122, 0.1);
+  border-left: 3px solid var(--accent-rehab);
+  font-size: 0.8rem;
+  line-height: 1.42;
+  color: var(--ink-primary);
+}
+
+.mode-strength .coach-tip-box {
+  background: rgba(182, 61, 40, 0.1);
+  border-left-color: var(--accent-sanguine);
+}
+
+.coach-interactive-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sets-tracker {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.set-check-btn {
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-codex);
+  background: var(--bg-parchment-light);
+  color: var(--ink-secondary);
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.set-check-btn.is-done {
+  background: #237c5e;
+  border-color: #1c634b;
+  color: #ffffff;
+}
+
+.timer-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--accent-gold-border);
+  background: #26180d;
+  color: #f9ebd2;
+  font-size: 0.77rem;
+  font-weight: 700;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+
+.timer-btn.is-running {
+  background: #b63d28;
+  border-color: #e48472;
+}
+
+/* ==========================================================================
+   5. BLOQUE FINAL EN LETRAS PEQUEÑAS: SUPLEMENTOS Y AVISO MÉDICO
+   ========================================================================== */
+.bc-supplements-footer {
+  margin-top: 18px;
+  padding: 13px 15px;
+  border-radius: 13px;
+  background: rgba(28, 110, 122, 0.08);
+  border: 1px solid rgba(28, 110, 122, 0.26);
+}
+
+.bc-supplements-title {
+  margin: 0 0 4px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--accent-rehab);
+}
+
+.bc-supplements-text {
+  margin: 0;
+  font-size: 0.74rem;
+  line-height: 1.48;
+  color: var(--ink-secondary);
+}
+
+/* Aviso médico en letras AÚN más pequeñas y entre paréntesis */
+.bc-medical-disclaimer {
+  margin: 9px 0 0;
+  font-size: 0.65rem;
+  line-height: 1.4;
+  font-style: italic;
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+/* ==========================================================================
+   6. ANIMACIONES BIOMECÁNICAS SVG DE LOS EJERCICIOS (40 POSES)
+   ========================================================================== */
+.bc-pose-svg.is-paused * {
+  animation-play-state: paused !important;
+}
+
+.bc-target-pulse {
+  animation: bcPulse 1.9s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes bcPulse {
+  0%, 100% { opacity: 0.75; transform: scale(0.92); }
+  50% { opacity: 1; transform: scale(1.12); }
+}
+
+.bc-anim-tilt {
+  animation: bcTilt 2.4s ease-in-out infinite;
+}
+@keyframes bcTilt {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(15deg); }
+}
+
+.bc-anim-slide-left {
+  animation: bcSlideLeft 2.2s ease-in-out infinite;
+}
+@keyframes bcSlideLeft {
+  0%, 100% { transform: translateX(4px); }
+  50% { transform: translateX(-5px); }
+}
+
+.bc-anim-pan-x {
+  animation: bcPanX 2.6s ease-in-out infinite;
+}
+@keyframes bcPanX {
+  0%, 100% { transform: translateX(-5px); }
+  50% { transform: translateX(5px); }
+}
+
+.bc-anim-swing {
+  animation: bcSwing 2.1s ease-in-out infinite;
+}
+@keyframes bcSwing {
+  0%, 100% { transform: rotate(-13deg); }
+  50% { transform: rotate(14deg); }
+}
+
+.bc-anim-swing-wide {
+  animation: bcSwingWide 2.3s ease-in-out infinite;
+}
+@keyframes bcSwingWide {
+  0%, 100% { transform: rotate(-28deg); }
+  50% { transform: rotate(8deg); }
+}
+
+.bc-anim-bob-up {
+  animation: bcBobUp 2.2s ease-in-out infinite;
+}
+@keyframes bcBobUp {
+  0%, 100% { transform: translateY(4px); }
+  50% { transform: translateY(-7px); }
+}
+
+.bc-anim-bob-down {
+  animation: bcBobDown 2.2s ease-in-out infinite;
+}
+@keyframes bcBobDown {
+  0%, 100% { transform: translateY(-4px); }
+  50% { transform: translateY(7px); }
+}
+
+.bc-anim-press-up {
+  animation: bcPressUp 2.1s ease-in-out infinite;
+}
+@keyframes bcPressUp {
+  0%, 100% { transform: translateY(9px); }
+  50% { transform: translateY(-5px); }
+}
+
+.bc-anim-flap-left {
+  animation: bcFlapL 2.2s ease-in-out infinite;
+}
+@keyframes bcFlapL {
+  0%, 100% { transform: rotate(-38deg); }
+  50% { transform: rotate(4deg); }
+}
+
+.bc-anim-flap-right {
+  animation: bcFlapR 2.2s ease-in-out infinite;
+}
+@keyframes bcFlapR {
+  0%, 100% { transform: rotate(38deg); }
+  50% { transform: rotate(-4deg); }
+}
+
+.bc-anim-scale-x {
+  animation: bcScaleX 2.2s ease-in-out infinite;
+}
+@keyframes bcScaleX {
+  0%, 100% { transform: scaleX(0.76); }
+  50% { transform: scaleX(1.06); }
+}
+
+.bc-anim-pulse-scale {
+  animation: bcPulseScale 2s ease-in-out infinite;
+}
+@keyframes bcPulseScale {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(0.86); }
+}
+
+.bc-anim-pushup {
+  animation: bcPushup 2.3s ease-in-out infinite;
+}
+@keyframes bcPushup {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-11deg); }
+}
+
+.bc-anim-curl {
+  animation: bcCurl 2.1s ease-in-out infinite;
+}
+@keyframes bcCurl {
+  0%, 100% { transform: rotate(48deg); }
+  50% { transform: rotate(-22deg); }
+}
+
+.bc-anim-tricep {
+  animation: bcTricep 2.1s ease-in-out infinite;
+}
+@keyframes bcTricep {
+  0%, 100% { transform: rotate(-42deg); }
+  50% { transform: rotate(18deg); }
+}
+
+.bc-anim-wrist {
+  animation: bcWrist 2.1s ease-in-out infinite;
+}
+@keyframes bcWrist {
+  0%, 100% { transform: rotate(22deg); }
+  50% { transform: rotate(-20deg); }
+}
+
+.bc-anim-arch {
+  animation: bcArch 2.5s ease-in-out infinite;
+  transform-origin: 58px 64px;
+}
+@keyframes bcArch {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(0.35); }
+}
+
+.bc-anim-birddog-arm {
+  animation: bcBdArm 2.4s ease-in-out infinite;
+}
+@keyframes bcBdArm {
+  0%, 100% { transform: rotate(-26deg); }
+  50% { transform: rotate(4deg); }
+}
+
+.bc-anim-birddog-leg {
+  animation: bcBdLeg 2.4s ease-in-out infinite;
+}
+@keyframes bcBdLeg {
+  0%, 100% { transform: rotate(24deg); }
+  50% { transform: rotate(-3deg); }
+}
+
+.bc-anim-leg-lower {
+  animation: bcLegLower 2.4s ease-in-out infinite;
+}
+@keyframes bcLegLower {
+  0%, 100% { transform: rotate(-26deg); }
+  50% { transform: rotate(4deg); }
+}
+
+.bc-anim-breathe {
+  animation: bcBreathe 2.6s ease-in-out infinite;
+}
+@keyframes bcBreathe {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+
+.bc-anim-bridge {
+  animation: bcBridge 2.3s ease-in-out infinite;
+}
+@keyframes bcBridge {
+  0%, 100% { transform: rotate(14deg); }
+  50% { transform: rotate(-3deg); }
+}
+
+.bc-anim-clam {
+  animation: bcClam 2.2s ease-in-out infinite;
+}
+@keyframes bcClam {
+  0%, 100% { transform: rotate(18deg); }
+  50% { transform: rotate(-10deg); }
+}
+
+.bc-anim-squat {
+  animation: bcSquat 2.3s ease-in-out infinite;
+}
+@keyframes bcSquat {
+  0%, 100% { transform: translateY(-5px); }
+  50% { transform: translateY(7px); }
+}
+
+.bc-anim-heelslide {
+  animation: bcHeelSlide 2.4s ease-in-out infinite;
+}
+@keyframes bcHeelSlide {
+  0%, 100% { transform: scaleX(1.12); }
+  50% { transform: scaleX(0.82); }
+}
+
+.bc-anim-leg-raise {
+  animation: bcLegRaise 2.3s ease-in-out infinite;
+}
+@keyframes bcLegRaise {
+  0%, 100% { transform: rotate(22deg); }
+  50% { transform: rotate(-8deg); }
+}
+
+.bc-anim-hinge {
+  animation: bcHinge 2.5s ease-in-out infinite;
+}
+@keyframes bcHinge {
+  0%, 100% { transform: rotate(-24deg); }
+  50% { transform: rotate(8deg); }
+}
+
+.bc-anim-balance {
+  animation: bcBalance 2.8s ease-in-out infinite;
+}
+@keyframes bcBalance {
+  0%, 100% { transform: rotate(-2.5deg); }
+  50% { transform: rotate(2.5deg); }
+}
+
+/* ==========================================================================
+   7. BUSCADOR RÁPIDO, MI PLAN Y MODAL MÓVIL (QR / PWA)
+   ========================================================================== */
+.search-input-wrap {
+  position: relative;
+  margin-bottom: 14px;
+}
+
+.bc-search-input {
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border-codex);
+  background: var(--bg-parchment-light);
+  color: var(--ink-primary);
+  font-size: 0.94rem;
+  outline: none;
+}
+
+.bc-search-input:focus {
+  border-color: var(--accent-rehab);
+}
+
+.search-results-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 9px;
+}
+
+.search-result-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  padding: 11px 13px;
+  border-radius: 12px;
+  border: 1px solid var(--border-codex);
+  background: var(--bg-parchment-light);
+  color: var(--ink-primary);
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.search-result-btn:hover {
+  border-color: var(--accent-gold-border);
+  transform: translateY(-2px);
+}
+
+.phone-modal-grid {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 20px;
+  align-items: center;
+}
+
+@media (max-width: 580px) {
+  .phone-modal-grid {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+}
+
+.qr-frame {
+  padding: 12px;
+  border-radius: 16px;
+  background: #fbf3df;
+  border: 2px solid var(--accent-gold-border);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.qr-url-pill {
+  font-family: monospace;
+  font-size: 0.74rem;
+  padding: 4px 9px;
+  border-radius: 6px;
+  background: rgba(38, 24, 13, 0.09);
+  color: #26180d;
+  word-break: break-all;
+  text-align: center;
+}
+
+.phone-steps-list {
+  margin: 8px 0 14px;
+  padding-left: 18px;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: var(--ink-secondary);
+}
+
+/* Toast flotante */
+.bc-toast {
+  position: fixed;
+  bottom: calc(96px + var(--safe-bottom));
+  left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  z-index: 80;
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: rgba(24, 16, 9, 0.93);
+  border: 1px solid #d8a756;
+  color: #fbf0d9;
+  font-size: 0.8rem;
+  font-weight: 600;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.bc-toast.is-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ==========================================================================
+   8. FASE 2: FILTRO DEPORTE OPCIONAL, SEMÁFORO DE DOLOR (1-10),
+      BITÁCORA OPCIONAL EN ESQUINA Y MONETIZACIÓN / PUBLICIDAD DIRECTA
+   ========================================================================== */
+.is-hidden:not(.bc-screen) {
+  display: none !important;
+}
+
+.cover-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.bc-pill-gold {
+  border-color: rgba(235, 186, 98, 0.72);
+  background: rgba(216, 167, 86, 0.16);
+  color: #fce7bc;
+}
+
+/* Desplegable opcional por Deporte en Portada (cerrado por defecto) */
+.cover-sport-details {
+  width: 100%;
+  max-width: 470px;
+  margin-top: 2px;
+  border-radius: 14px;
+  background: rgba(255, 244, 220, 0.05);
+  border: 1px solid rgba(216, 167, 86, 0.25);
+  padding: 6px 10px;
+  transition: background 0.2s ease;
+}
+
+.cover-sport-details[open] {
+  background: rgba(20, 14, 8, 0.78);
+  border-color: rgba(216, 167, 86, 0.5);
+}
+
+.cover-sport-summary {
+  list-style: none;
+  cursor: pointer;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #e4c998;
+  text-align: center;
+  padding: 3px 6px;
+}
+
+.cover-sport-summary::-webkit-details-marker {
+  display: none;
+}
+
+.cover-sport-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 9px;
+}
+
+@media (max-width: 440px) {
+  .cover-sport-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.sport-preset-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 7px 8px;
+  border-radius: 10px;
+  border: 1px solid rgba(216, 167, 86, 0.35);
+  background: rgba(255, 244, 220, 0.08);
+  color: #fbf0d9;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.sport-preset-btn:hover {
+  background: rgba(216, 167, 86, 0.28);
+  border-color: #f0c678;
+}
+
+.cover-footer-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  max-width: 560px;
+}
+
+.cover-sponsor-strip {
+  width: 100%;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px dashed rgba(216, 167, 86, 0.48);
+  background: rgba(216, 167, 86, 0.1);
+  color: #f4dcb1;
+  font-size: 0.73rem;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.2s ease;
+}
+
+.cover-sponsor-strip:hover {
+  background: rgba(216, 167, 86, 0.22);
+  border-style: solid;
+}
+
+/* Banner activo de deporte dentro del explorador */
+.active-sport-banner {
+  position: absolute;
+  top: calc(91px + var(--safe-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 19;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px 4px 13px;
+  border-radius: 999px;
+  background: rgba(45, 31, 14, 0.92);
+  border: 1px solid #e7b863;
+  color: #fff2d6;
+  font-size: 0.73rem;
+  font-weight: 600;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+
+.clear-sport-btn {
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: none;
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff6e3;
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.clear-sport-btn:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+/* Destello dorado en los músculos/ligamentos del deporte elegido (sin bloquear el resto) */
+.bc-pin-dot.is-sport-target {
+  box-shadow: 0 0 0 5px rgba(235, 182, 75, 0.8), 0 0 14px rgba(235, 182, 75, 0.75);
+  border-color: #fffbe8;
+}
+
+.bc-body-label.is-sport-target {
+  border-color: #c88923;
+  box-shadow: 0 0 0 2px rgba(232, 177, 74, 0.45), 0 4px 12px rgba(0, 0, 0, 0.22);
+}
+
+/* Botón Flotante OPCIONAL en esquina inferior izquierda: Bitácora y Gráfica */
+.bc-floating-journal-btn {
+  position: absolute;
+  left: 14px;
+  bottom: calc(18px + var(--safe-bottom));
+  z-index: 21;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(216, 167, 86, 0.5);
+  background: rgba(26, 18, 11, 0.88);
+  color: #f8e8c8;
+  font-size: 0.77rem;
+  font-weight: 700;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  transition: all 0.2s ease;
+}
+
+.bc-floating-journal-btn:hover {
+  transform: translateY(-2px);
+  border-color: #f0c26e;
+  background: rgba(44, 30, 17, 0.96);
+}
+
+@media (max-width: 960px) {
+  .bc-floating-journal-btn {
+    bottom: calc(144px + var(--safe-bottom));
+    left: 10px;
+    padding: 7px 11px;
+    font-size: 0.73rem;
+  }
+}
+
+.journal-streak-pill {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(44, 158, 112, 0.28);
+  border: 1px solid rgba(72, 212, 155, 0.5);
+  color: #b7ffdf;
+  font-size: 0.68rem;
+}
+
+/* ==========================================================================
+   SEMÁFORO INTELIGENTE DEL DOLOR (1 AL 10) ANTES DE REHABILITAR
+   ========================================================================== */
+.pain-gate-card {
+  padding: 18px;
+  border-radius: 18px;
+  border: 1.5px solid var(--border-codex);
+  background: var(--bg-parchment-light);
+  box-shadow: var(--shadow-card);
+}
+
+.pain-gate-title {
+  margin: 0 0 5px;
+  font-family: var(--font-display);
+  font-size: 1.06rem;
+  color: var(--ink-primary);
+  text-align: center;
+}
+
+.pain-gate-sub {
+  margin: 0 0 14px;
+  font-size: 0.82rem;
+  color: var(--ink-secondary);
+  text-align: center;
+}
+
+.pain-numbers-grid {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+@media (max-width: 500px) {
+  .pain-numbers-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+.pain-num-btn {
+  height: 42px;
+  border-radius: 11px;
+  border: 1.5px solid rgba(125, 97, 69, 0.35);
+  background: rgba(255, 255, 255, 0.45);
+  font-size: 0.95rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  color: var(--ink-primary);
+}
+
+.pain-num-btn.zone-green {
+  border-color: rgba(34, 139, 94, 0.45);
+  color: #196b47;
+}
+.pain-num-btn.zone-green.is-selected {
+  background: #1f8a5b;
+  border-color: #156642;
+  color: #fff;
+  transform: scale(1.06);
+  box-shadow: 0 4px 12px rgba(31, 138, 91, 0.35);
+}
+
+.pain-num-btn.zone-amber {
+  border-color: rgba(196, 127, 23, 0.5);
+  color: #965d09;
+}
+.pain-num-btn.zone-amber.is-selected {
+  background: #cc8414;
+  border-color: #9e6308;
+  color: #fff;
+  transform: scale(1.06);
+  box-shadow: 0 4px 12px rgba(204, 132, 20, 0.35);
+}
+
+.pain-num-btn.zone-red {
+  border-color: rgba(189, 52, 36, 0.5);
+  color: #a1281a;
+}
+.pain-num-btn.zone-red.is-selected {
+  background: #bf3424;
+  border-color: #8f2115;
+  color: #fff;
+  transform: scale(1.06);
+  box-shadow: 0 4px 12px rgba(191, 52, 36, 0.35);
+}
+
+.traffic-light-box {
+  padding: 12px 14px;
+  border-radius: 13px;
+  margin-bottom: 14px;
+  font-size: 0.83rem;
+  line-height: 1.46;
+}
+
+.traffic-light-box.tl-green {
+  background: rgba(31, 138, 91, 0.12);
+  border-left: 4px solid #1f8a5b;
+  color: var(--ink-primary);
+}
+
+.traffic-light-box.tl-amber {
+  background: rgba(204, 132, 20, 0.14);
+  border-left: 4px solid #cc8414;
+  color: var(--ink-primary);
+}
+
+.traffic-light-box.tl-red {
+  background: rgba(191, 52, 36, 0.13);
+  border-left: 4px solid #bf3424;
+  color: var(--ink-primary);
+}
+
+.pain-save-check-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  color: var(--ink-secondary);
+  margin-bottom: 14px;
+  cursor: pointer;
+}
+
+.pain-gate-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.pain-summary-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid var(--border-codex);
+  background: var(--bg-parchment-light);
+}
+
+.gentle-priority-pill {
+  font-size: 0.66rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(31, 138, 91, 0.15);
+  color: #18734a;
+}
+
+/* ==========================================================================
+   CALENDARIO DE RACHAS Y GRÁFICA DE EVOLUCIÓN DEL DOLOR
+   ========================================================================== */
+.journal-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+  margin-bottom: 14px;
+}
+
+.journal-kpi-card {
+  padding: 10px 12px;
+  border-radius: 13px;
+  border: 1px solid var(--border-codex);
+  background: var(--bg-parchment-light);
+  text-align: center;
+}
+
+.journal-kpi-val {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.journal-kpi-lbl {
+  font-size: 0.71rem;
+  color: var(--ink-muted);
+}
+
+.journal-form-bar {
+  display: grid;
+  grid-template-columns: 1.4fr 0.8fr 0.8fr auto;
+  gap: 8px;
+  align-items: end;
+  padding: 12px;
+  border-radius: 14px;
+  background: rgba(185, 149, 94, 0.11);
+  border: 1px solid var(--border-codex);
+  margin-bottom: 14px;
+}
+
+@media (max-width: 620px) {
+  .journal-form-bar {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.bc-field-label {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--ink-secondary);
+  margin-bottom: 4px;
+}
+
+.bc-select,
+.bc-input {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--border-codex);
+  background: var(--bg-parchment-light);
+  color: var(--ink-primary);
+  font-size: 0.83rem;
+}
+
+.streak-calendar-strip {
+  display: grid;
+  grid-template-columns: repeat(14, minmax(0, 1fr));
+  gap: 5px;
+  margin-bottom: 16px;
+}
+
+@media (max-width: 560px) {
+  .streak-calendar-strip {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+}
+
+.streak-day-cell {
+  padding: 6px 3px;
+  border-radius: 9px;
+  border: 1px solid var(--border-codex);
+  background: var(--bg-parchment-light);
+  text-align: center;
+  font-size: 0.68rem;
+}
+
+.streak-day-cell.has-log {
+  border-color: #23885c;
+  background: rgba(35, 136, 92, 0.13);
+  font-weight: 700;
+}
+
+.chart-card-box {
+  padding: 12px;
+  border-radius: 15px;
+  border: 1px solid var(--border-codex);
+  background: var(--bg-parchment-light);
+  margin-bottom: 12px;
+}
+
+.bc-pain-chart-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* ==========================================================================
+   TARJETAS DE PUBLICIDAD CONTEXTUAL (PROTEÍNAS, SUPLEMENTOS, FARMACIA)
+   Y PORTAL DE CONTACTO PARA ANUNCIANTES
+   ========================================================================== */
+.bc-sponsor-card {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: 15px;
+  border: 1.5px dashed rgba(184, 134, 45, 0.65);
+  background: linear-gradient(135deg, rgba(216, 167, 86, 0.13) 0%, rgba(182, 61, 40, 0.06) 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bc-sponsor-card.is-live-sponsor {
+  border-style: solid;
+  border-color: #c5923e;
+}
+
+.bc-sponsor-badge {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(184, 134, 45, 0.2);
+  color: #8a5a10;
+  font-size: 0.67rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+body.theme-night .bc-sponsor-badge {
+  color: #f0c575;
+}
+
+.bc-sponsor-title {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.bc-sponsor-desc {
+  margin: 0;
+  font-size: 0.79rem;
+  line-height: 1.44;
+  color: var(--ink-secondary);
+}
+
+.bc-sponsor-cta {
+  align-self: flex-start;
+  margin-top: 4px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid #b88433;
+  background: linear-gradient(135deg, #d8a54e 0%, #a87121 100%);
+  color: #1c1208;
+  font-size: 0.77rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ad-packages-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+@media (max-width: 560px) {
+  .ad-packages-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ad-pkg-card {
+  padding: 12px;
+  border-radius: 13px;
+  border: 1px solid var(--border-codex);
+  background: var(--bg-parchment-light);
+}
+
+.ad-form-box {
+  padding: 15px;
+  border-radius: 16px;
+  border: 1px solid var(--border-codex);
+  background: rgba(185, 149, 94, 0.11);
+}
+
+.ad-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+@media (max-width: 540px) {
+  .ad-form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ad-send-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.btn-whatsapp-send {
+  flex: 1;
+  min-width: 190px;
+  padding: 11px 16px;
+  border-radius: 999px;
+  border: none;
+  background: #1f8b4c;
+  color: #ffffff;
+  font-size: 0.83rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-email-send {
+  flex: 1;
+  min-width: 180px;
+  padding: 11px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--accent-gold-border);
+  background: #26180d;
+  color: #faeacc;
+  font-size: 0.83rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* ==========================================================================
+   9. FASE 3: MICRO-ANATOMÍA VECTORIAL HD, ANTECEDENTES DE LESIÓN/CIRUGÍA Y
+      ASISTENTE "¿NO SABES EXACTAMENTE DÓNDE TE DUELE?" (MÁX. 3 OPCIONES)
+   ========================================================================== */
+.bc-vector-ligament-halo {
+  fill: none;
+  stroke: rgba(28, 110, 122, 0.35);
+  stroke-width: 0.55;
+  stroke-linecap: round;
+  transition: opacity 0.25s ease;
+}
+
+.bc-vector-ligament-core {
+  fill: none;
+  stroke: #fff9ec;
+  stroke-width: 0.24;
+  stroke-linecap: round;
+  transition: opacity 0.25s ease;
+}
+
+.bc-pin-dot.tier-deep {
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  margin-top: -5px;
+  border-width: 1.5px;
+}
+
+.bc-body-label.tier-deep {
+  font-size: 10.3px;
+  padding: 3px 7.5px;
+  background: rgba(242, 252, 253, 0.94);
+  border-color: rgba(28, 110, 122, 0.55);
+}
+
+/* Bloque de Antecedentes (Lesión de años anteriores / Operación previa) */
+.history-section-box {
+  margin: 14px 0;
+  padding: 13px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border-codex);
+  background: rgba(185, 149, 94, 0.09);
+}
+
+.history-section-title {
+  margin: 0 0 8px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.history-options-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  margin-bottom: 9px;
+}
+
+@media (max-width: 540px) {
+  .history-options-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.history-choice-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  padding: 9px 11px;
+  border-radius: 11px;
+  border: 1.5px solid var(--border-codex);
+  background: var(--bg-parchment-light);
+  color: var(--ink-primary);
+  font-size: 0.79rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.history-choice-btn.is-selected {
+  border-color: var(--accent-rehab);
+  background: rgba(28, 110, 122, 0.13);
+  box-shadow: 0 3px 10px rgba(28, 110, 122, 0.15);
+}
+
+/* Asistente "¿No sabes exactamente dónde te duele?" (Máximo 3 opciones) */
+.symptom-zone-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.symptom-zone-tab {
+  padding: 7px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border-codex);
+  background: var(--bg-parchment-light);
+  color: var(--ink-primary);
+  font-size: 0.77rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.symptom-zone-tab.is-active {
+  background: #26180d;
+  color: #f9ebd2;
+  border-color: var(--accent-gold-border);
+}
+
+.symptom-header-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 9px;
+}
+
+.max-three-counter {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(28, 110, 122, 0.14);
+  color: var(--accent-rehab);
+  font-size: 0.74rem;
+  font-weight: 800;
+}
+
+.symptom-options-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: 16px;
+}
+
+.symptom-opt-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  padding: 10px 13px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border-codex);
+  background: var(--bg-parchment-light);
+  color: var(--ink-primary);
+  font-size: 0.83rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.symptom-opt-btn.is-checked {
+  border-color: var(--accent-rehab);
+  background: rgba(28, 110, 122, 0.13);
+}
+
+.symptom-check-box {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  border: 1.5px solid var(--ink-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.symptom-opt-btn.is-checked .symptom-check-box {
+  background: var(--accent-rehab);
+  border-color: var(--accent-rehab);
+  color: #fff;
+}
+
+.symptom-matches-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+}
+
+.symptom-match-card {
+  padding: 13px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(28, 110, 122, 0.45);
+  background: var(--bg-parchment-light);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-shadow: var(--shadow-card);
+}
+
+/* Botón emergente "Ejercicios de Espalda" cuando el usuario se acerca a la espalda */
+.bc-back-lamina-btn {
+  position: absolute;
+  right: 14px;
+  top: calc(96px + var(--safe-top));
+  z-index: 22;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1.5px solid #f5d087;
+  background: linear-gradient(135deg, #d8a54e 0%, #9f671a 100%);
+  color: #1a1107;
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5), 0 0 20px rgba(216, 165, 78, 0.55);
+  animation: laminaPop 0.32s cubic-bezier(0.22, 1, 0.36, 1), laminaGlow 2.2s ease-in-out infinite;
+}
+
+@media (max-width: 640px) {
+  .bc-back-lamina-btn {
+    right: auto;
+    left: 50%;
+    top: calc(124px + var(--safe-top));
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+}
+
+@keyframes laminaPop {
+  from { opacity: 0; scale: 0.86; }
+  to { opacity: 1; scale: 1; }
+}
+
+@keyframes laminaGlow {
+  0%, 100% { box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5), 0 0 14px rgba(216, 165, 78, 0.4); }
+  50% { box-shadow: 0 12px 32px rgba(0, 0, 0, 0.58), 0 0 26px rgba(242, 195, 108, 0.8); }
+}
+
+.lamina-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.lamina-scroll-stage {
+  width: 100%;
+  max-height: 68vh;
+  overflow: auto;
+  border-radius: 14px;
+  border: 1.5px solid var(--border-codex);
+  background: #ffffff;
+  text-align: center;
+}
+
+.lamina-chart-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+  transition: width 0.2s ease;
+}
+
+.cover-whatsapp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: 100%;
+  max-width: 390px;
+  padding: 11px 22px;
+  border-radius: 999px;
+  border: 1.5px solid #48dc82;
+  background: linear-gradient(135deg, #25d366 0%, #168f43 100%);
+  color: #ffffff;
+  font-size: 0.87rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(22, 143, 67, 0.42);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cover-whatsapp-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px rgba(37, 211, 102, 0.55);
+}
+
+
+
+

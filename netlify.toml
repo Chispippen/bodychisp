@@ -1,0 +1,7 @@
+[build]
+  publish = "."
+
+[[redirects]]
+  from = "/descargar"
+  to = "/descargar.html"
+  status = 200

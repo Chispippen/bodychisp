@@ -1,0 +1,10 @@
+{
+  "name": "bodychisp",
+  "version": "1.0.0",
+  "description": "BodyChisp — Aplicación interactiva y PWA móvil inspirada en el Hombre de Vitruvio de Da Vinci para rehabilitar y fortalecer músculos y ligamentos.",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "build:portable": "node build-portable.mjs"
+  }
+}
