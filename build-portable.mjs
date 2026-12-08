@@ -45,6 +45,7 @@ const coverUri = toDataUri('assets/vitruvian-cover.jpg', 'image/jpeg');
 const frontalUri = toDataUri('assets/vitruvian-frontal.jpg', 'image/jpeg');
 const posteriorUri = toDataUri('assets/vitruvian-posterior.jpg', 'image/jpeg');
 const laminaUri = toDataUri('assets/lamina-ejercicios-espalda.jpg', 'image/jpeg');
+const qrIphoneUri = toDataUri('assets/qr-iphone.png', 'image/png');
 const icon180Uri = toDataUri('icons/apple-touch-icon.png', 'image/png');
 const fav32Uri = toDataUri('icons/favicon-32.png', 'image/png');
 
@@ -57,6 +58,7 @@ let portable = htmlRaw
   .replace('src="assets/vitruvian-frontal.jpg"', () => `src="${frontalUri}"`)
   .replace('src="assets/vitruvian-posterior.jpg"', () => `src="${posteriorUri}"`)
   .replace('src="assets/lamina-ejercicios-espalda.jpg"', () => `src="${laminaUri}"`)
+  .replace('src="assets/qr-iphone.png"', () => `src="${qrIphoneUri}"`)
   .replace('href="descargar.html" id="btn-cover-download"', 'href="#descargar" id="btn-cover-download" onclick="document.getElementById(\'btn-cover-phone\').click();return false;"')
   .replace('<script type="module" src="js/app.js"></script>', () => `<script>\n(function(){\n${jsBundle}\n})();\n</script>`);
 
@@ -64,4 +66,4 @@ const outPath = path.join(__dirname, 'BodyChisp-Movil-Portable.html');
 fs.writeFileSync(outPath, portable, 'utf8');
 
 const sizeKb = (fs.statSync(outPath).size / 1024).toFixed(1);
-console.log(`Portable v4 actualizado con éxito: ${outPath} (${sizeKb} KB)`);
+console.log(`Portable v5 actualizado con éxito: ${outPath} (${sizeKb} KB)`);

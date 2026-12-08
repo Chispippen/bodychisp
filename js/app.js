@@ -1961,14 +1961,16 @@ const PUBLIC_DOWNLOAD_URL = 'https://chispippen.github.io/bodychisp/descargar.ht
 
 function getPublicShareUrl() {
   if (window.location.protocol === 'https:') {
-    return window.location.href.replace(/\/(index|descargar)\.html.*$/, '/');
+    const clean = window.location.href.split(/[?#]/)[0];
+    return clean.replace(/\/(index|descargar)\.html$/, '/').replace(/\/?$/, '/');
   }
   return PUBLIC_WEB_URL;
 }
 
 function getPublicDownloadUrl() {
   if (window.location.protocol === 'https:') {
-    const base = window.location.href.replace(/\/(index|descargar)\.html.*$/, '').replace(/\/$/, '');
+    const clean = window.location.href.split(/[?#]/)[0];
+    const base = clean.replace(/\/(index|descargar)\.html$/, '').replace(/\/$/, '');
     return `${base}/descargar.html`;
   }
   return PUBLIC_DOWNLOAD_URL;
@@ -2155,28 +2157,33 @@ function openPlanModal() {
 }
 
 function openPhoneModal() {
-  dom.utilitySheetTitle.textContent = '📱 Guardar en tu Celular y Compartir por WhatsApp';
+  dom.utilitySheetTitle.textContent = '📱 Instalar en iPhone / Android y Compartir';
   dom.utilitySheetSub.textContent =
-    'Link público global HTTPS (funciona en cualquier celular con datos o Wi-Fi)';
+    'Apunta la cámara de tu iPhone al Código QR blanco y negro para abrirla al instante';
 
   const publicUrl = getPublicShareUrl();
   const publicDlUrl = getPublicDownloadUrl();
-  const qrSvg = renderQrSvg(publicUrl, 196);
+  const preloadedQrSrc = document.getElementById('preload-qr-iphone')?.getAttribute('src');
+  const qrVisualHtml =
+    publicUrl === PUBLIC_WEB_URL && preloadedQrSrc
+      ? `<img src="${preloadedQrSrc}" alt="Código QR oficial BodyChisp para iPhone" class="qr-iphone-img" />`
+      : renderQrSvg(publicUrl, 216);
+
   const canPromptNative = Boolean(state.deferredInstallPrompt);
-  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent || '');
+  const isIOS = /iPad|iPhone|iPod/i.test(navigator.userAgent || '');
 
   dom.utilitySheetBody.innerHTML = `
     <div class="phone-modal-grid">
       <div class="qr-frame">
-        ${qrSvg}
-        <span class="qr-url-pill">${publicUrl}</span>
+        ${qrVisualHtml}
+        <span class="qr-url-pill" style="background:#f3f3f3;color:#111;">${publicUrl}</span>
       </div>
 
       <div>
         ${
           canPromptNative
             ? `<button type="button" id="btn-trigger-pwa-install" class="bc-primary-cta" style="margin-bottom:10px;width:100%;">
-                 📲 Guardar BodyChisp en Pantalla de mi Celular (1 Toque)
+                 📲 Guardar BodyChisp en Pantalla Principal (1 Toque)
                </button>`
             : ''
         }
@@ -2198,17 +2205,17 @@ function openPhoneModal() {
              rel="noopener noreferrer"
              class="set-check-btn"
              style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;padding:9px 12px;">
-            ⬇️ Página de Descarga
+            🔗 Página de Instalación
           </a>
         </div>
 
         <div class="anatomy-summary-box" style="margin-bottom:0;">
-          <strong>📲 Cómo guardarla en la pantalla del celular en 5 segundos:</strong><br/>
-          ${
-            isIOS
-              ? '• <strong>En tu iPhone (Safari):</strong> Toca abajo <strong>Compartir ⬆️</strong> y selecciona <strong>"Agregar a pantalla de inicio ➕"</strong>.'
-              : '• <strong>Android (Chrome):</strong> Abre el link (o escanea el QR), toca <strong>⋮</strong> arriba a la derecha y elige <strong>"Instalar aplicación"</strong> o <strong>"Agregar a pantalla principal"</strong>.<br/>• <strong>iPhone (Safari):</strong> Abre el link, toca <strong>Compartir ⬆️</strong> → <strong>"Agregar a pantalla de inicio ➕"</strong>.'
-          }
+          <strong>🍎 ¿Tienes iPhone? Así queda instalada en tu pantalla en 5 segundos:</strong>
+          <ol class="phone-steps-list" style="margin:6px 0 0;">
+            <li>Abre la <strong>Cámara de tu iPhone</strong>, apunta al Código QR blanco y negro y toca el aviso amarillo que sale arriba para abrirla en <strong>Safari</strong>.</li>
+            <li>En la barra inferior de Safari toca el ícono <strong>Compartir</strong> (cuadrito con flecha hacia arriba ⬆️).</li>
+            <li>Desliza un poco hacia abajo y toca <strong>"Agregar a inicio ➕"</strong> y luego <strong>"Agregar"</strong>. ¡Ya tendrás el ícono dorado de BodyChisp en tu iPhone!</li>
+          </ol>
         </div>
       </div>
     </div>
@@ -2227,7 +2234,7 @@ function openPhoneModal() {
   document.getElementById('btn-copy-public-url')?.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(publicUrl);
-      showToast('✓ ¡Link copiado! Pégalo en cualquier chat de WhatsApp');
+      showToast('✓ ¡Link copiado! Envíatelo o pégalo en WhatsApp');
     } catch {
       showToast(`Link: ${publicUrl}`);
     }
@@ -2252,13 +2259,31 @@ async function detectNetworkInfo() {
 
 function registerServiceWorker() {
   if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+    navigator.serviceWorker
+      .register('./sw.js', { updateViaCache: 'none' })
+      .then((reg) => reg.update())
+      .catch(() => {});
   }
 
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     state.deferredInstallPrompt = e;
   });
+
+  // Mostrar guía automática flotante si se abre en Safari de iPhone y aún no está agregada a Inicio
+  const ua = navigator.userAgent || '';
+  const isIOS = /iPad|iPhone|iPod/i.test(ua);
+  const isStandalone =
+    window.navigator.standalone === true ||
+    window.matchMedia('(display-mode: standalone)').matches;
+
+  const iphoneBanner = document.getElementById('iphone-install-banner');
+  if (isIOS && !isStandalone && iphoneBanner) {
+    iphoneBanner.classList.remove('is-hidden');
+    document.getElementById('btn-dismiss-iphone-banner')?.addEventListener('click', () => {
+      iphoneBanner.classList.add('is-hidden');
+    });
+  }
 }
 
 /* ==========================================================================

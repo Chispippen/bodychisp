@@ -1,8 +1,8 @@
 /**
- * BodyChisp — Service Worker para Modo Offline en Teléfono (PWA v4)
+ * BodyChisp — Service Worker para Modo Offline en iPhone y Android (PWA v5 Network-First)
  */
 
-const CACHE_NAME = 'bodychisp-codex-v4';
+const CACHE_NAME = 'bodychisp-codex-v5';
 const PRECACHE_ASSETS = [
   './',
   './index.html',
@@ -23,6 +23,7 @@ const PRECACHE_ASSETS = [
   './assets/vitruvian-frontal.jpg',
   './assets/vitruvian-posterior.jpg',
   './assets/lamina-ejercicios-espalda.jpg',
+  './assets/qr-iphone.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/apple-touch-icon.png',
@@ -53,17 +54,16 @@ self.addEventListener('fetch', (event) => {
   if (request.url.includes('/api/info')) return;
 
   event.respondWith(
-    caches.match(request).then((cached) => {
-      if (cached) return cached;
-      return fetch(request)
-        .then((response) => {
-          if (response && response.status === 200 && response.type === 'basic') {
-            const clone = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
-          }
-          return response;
-        })
-        .catch(() => caches.match('./index.html'));
-    })
+    fetch(request)
+      .then((response) => {
+        if (response && response.status === 200 && (response.type === 'basic' || response.type === 'cors')) {
+          const clone = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+        }
+        return response;
+      })
+      .catch(() =>
+        caches.match(request, { ignoreSearch: true }).then((cached) => cached || caches.match('./index.html'))
+      )
   );
 });

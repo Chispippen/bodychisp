@@ -82,7 +82,7 @@
     }
     .dl-grid {
       display: grid;
-      grid-template-columns: 1fr 206px;
+      grid-template-columns: 1fr 224px;
       gap: 20px;
       align-items: center;
     }
@@ -137,21 +137,39 @@
       gap: 8px;
     }
     .qr-card {
-      padding: 12px;
+      padding: 14px;
       border-radius: 16px;
-      background: #fff9ec;
-      border: 1.5px solid #c9a163;
+      background: #ffffff;
+      border: 2px solid #c9a163;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 7px;
+      gap: 8px;
       text-align: center;
+    }
+    .qr-iphone-img {
+      width: 196px;
+      height: 196px;
+      display: block;
+      background: #ffffff;
+      image-rendering: -webkit-optimize-contrast;
+      image-rendering: crisp-edges;
+      image-rendering: pixelated;
     }
     .qr-url {
       font-family: monospace;
       font-size: 0.71rem;
-      color: var(--muted);
+      color: #111111;
+      background: #f3f3f3;
+      padding: 3px 8px;
+      border-radius: 6px;
       word-break: break-all;
+    }
+    .ios-share-inline {
+      display: inline-block;
+      vertical-align: -3px;
+      margin: 0 2px;
     }
   </style>
 </head>
@@ -161,14 +179,14 @@
       <img src="icons/icon-192.png" alt="Ícono Dorado BodyChisp" class="dl-icon" />
       <div>
         <h1>BodyChisp en tu Celular</h1>
-        <p class="sub">Guárdala en tu pantalla de inicio en 1 paso o compártela con quien quieras</p>
+        <p class="sub"> Compatible con iPhone y Android · Guárdala en tu pantalla de inicio en 5 segundos</p>
       </div>
     </div>
 
     <div id="smart-device-guide" class="smart-save-banner">
-      <strong>📲 Cómo guardarla en la pantalla de tu celular súper fácil:</strong><br/>
-      • <strong>Android (Chrome):</strong> Toca el botón dorado <em>"Guardar en Pantalla Principal"</em> (o el menú <strong>⋮ → Instalar aplicación</strong>).<br/>
-      • <strong>iPhone (Safari):</strong> Toca abajo el botón <strong>Compartir ⬆️</strong> y luego <strong>"Agregar a pantalla de inicio ➕"</strong>.
+      <strong>📲 Cómo dejar el ícono dorado de BodyChisp en tu celular:</strong><br/>
+      • <strong>🍎 iPhone (Safari):</strong> Abre la app en Safari, toca abajo <strong>Compartir ⬆️</strong> y elige <strong>"Agregar a inicio ➕"</strong>.<br/>
+      • <strong>🤖 Android (Chrome):</strong> Toca el botón dorado <em>"Guardar en Pantalla Principal"</em> (o el menú <strong>⋮ → Instalar aplicación</strong>).
     </div>
 
     <div class="dl-grid">
@@ -177,7 +195,7 @@
           📲 Guardar BodyChisp en Pantalla de mi Celular (1 Toque)
         </button>
 
-        <a href="index.html" class="dl-btn dl-dark">
+        <a href="index.html" id="btn-open-app" class="dl-btn dl-dark">
           ✨ Abrir Aplicación BodyChisp Ahora →
         </a>
 
@@ -190,15 +208,17 @@
           </button>
         </div>
 
-        <a href="BodyChisp-Movil-Portable.html" download="BodyChisp-App.html" class="dl-btn dl-outline">
-          ⬇️ Bajar Archivo Offline Directo (.HTML)
+        <a href="BodyChisp-Movil-Portable.html" id="btn-offline-html" download="BodyChisp-App.html" class="dl-btn dl-outline">
+          ⬇️ Bajar Archivo Portable PC (.HTML)
         </a>
       </div>
 
       <div class="qr-card">
-        <div id="qr-target"></div>
-        <strong style="font-size:0.76rem;">Escanea para abrir en celular</strong>
-        <span id="qr-url-text" class="qr-url"></span>
+        <div id="qr-target">
+          <img src="assets/qr-iphone.png" alt="Código QR oficial BodyChisp para cámara de iPhone" class="qr-iphone-img" />
+        </div>
+        <strong style="font-size:0.78rem;color:#111;">Apunta la cámara de tu iPhone</strong>
+        <span id="qr-url-text" class="qr-url">https://chispippen.github.io/bodychisp/</span>
       </div>
     </div>
   </main>
@@ -207,23 +227,42 @@
     import { renderQrSvg } from './js/qr.js';
 
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      navigator.serviceWorker
+        .register('./sw.js', { updateViaCache: 'none' })
+        .then((reg) => reg.update())
+        .catch(() => {});
     }
 
     const PUBLIC_URL = 'https://chispippen.github.io/bodychisp/';
+    const cleanHref = location.href.split(/[?#]/)[0];
     const shareUrl = location.protocol === 'https:'
-      ? location.href.replace(/\/descargar\.html.*$/, '/')
+      ? cleanHref.replace(/\/(index|descargar)\.html$/, '/').replace(/\/?$/, '/')
       : PUBLIC_URL;
 
-    document.getElementById('qr-target').innerHTML = renderQrSvg(shareUrl, 170);
+    if (shareUrl !== PUBLIC_URL) {
+      document.getElementById('qr-target').innerHTML = renderQrSvg(shareUrl, 196);
+    }
     document.getElementById('qr-url-text').textContent = shareUrl;
 
     const ua = navigator.userAgent || '';
-    const isIOS = /iPad|iPhone|iPod/.test(ua);
+    const isIOS = /iPad|iPhone|iPod/i.test(ua);
     if (isIOS) {
+      const openBtn = document.getElementById('btn-open-app');
+      if (openBtn) {
+        openBtn.textContent = '✨ Abrir BodyChisp en mi iPhone →';
+        openBtn.classList.remove('dl-dark');
+        openBtn.classList.add('dl-primary');
+      }
+      const offlineHtmlBtn = document.getElementById('btn-offline-html');
+      if (offlineHtmlBtn) {
+        offlineHtmlBtn.style.display = 'none';
+      }
       document.getElementById('smart-device-guide').innerHTML =
-        '<strong>📱 Estás en iPhone:</strong> Para dejar el ícono dorado de <strong>BodyChisp</strong> en tu pantalla en 5 segundos:<br/>' +
-        '1️⃣ Toca el ícono <strong>Compartir ⬆️</strong> en la barra de Safari · 2️⃣ Elige <strong>"Agregar a pantalla de inicio ➕"</strong>.';
+        '<strong>🍎 Estás en iPhone:</strong> Para instalar el ícono dorado de <strong>BodyChisp</strong> en tu pantalla en 5 segundos:<br/>' +
+        '1️⃣ En la barra de Safari toca <strong>Compartir</strong> ' +
+        '<svg class="ios-share-inline" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">' +
+        '<path d="M12 3v11m0-11L8.5 6.5M12 3l3.5 3.5M6 11H5a2 2 0 00-2 2v6a2 2 0 002 2h14a2 2 0 002-2v-6a2 2 0 00-2-2h-1" fill="none" stroke="#0b6bcb" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '</svg> · 2️⃣ Desliza y toca <strong>"Agregar a inicio ➕"</strong>.';
     }
 
     let deferred = null;

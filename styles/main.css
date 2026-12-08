@@ -2630,6 +2630,70 @@ body.theme-night .bc-sponsor-badge {
   box-shadow: 0 12px 30px rgba(37, 211, 102, 0.55);
 }
 
+/* Marco QR blanco puro de alto contraste para lectura instantánea en cámara de iPhone */
+.qr-frame {
+  background: #ffffff !important;
+  padding: 16px !important;
+  border: 2px solid #d8a756;
+  border-radius: 18px;
+}
+
+.qr-iphone-img {
+  width: 216px;
+  height: 216px;
+  display: block;
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+  background: #ffffff;
+}
+
+/* Barra visual automática para instalar en pantalla de inicio de iPhone (iOS Safari) */
+.iphone-install-banner {
+  position: fixed;
+  left: 10px;
+  right: 10px;
+  bottom: calc(12px + var(--safe-bottom));
+  z-index: 95;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: rgba(20, 15, 10, 0.96);
+  border: 1.5px solid #e7b863;
+  color: #fff6e4;
+  box-shadow: 0 14px 38px rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(12px);
+}
+
+.iphone-install-content {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 0.79rem;
+  line-height: 1.42;
+}
+
+.ios-share-svg {
+  vertical-align: -3px;
+  margin: 0 2px;
+}
+
+.iphone-banner-close {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  font-size: 0.85rem;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+
 
 
 
