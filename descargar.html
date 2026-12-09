@@ -279,18 +279,19 @@
       deferred = null;
     });
 
+    const directInstallUrl = `${shareUrl}?install=1`;
     document.getElementById('btn-native-share').addEventListener('click', () => {
       const msg =
-        '✨ Te comparto *BodyChisp* (inspirada en el Hombre de Vitruvio de Da Vinci) para rehabilitar y fortalecer músculos y ligamentos.\n\n📲 Ábrela y guárdala en la pantalla de tu celular aquí:\n' +
-        shareUrl;
-      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+        '✨ Te comparto *BodyChisp* (Hombre de Vitruvio HD de Da Vinci) para rehabilitar y fortalecer músculos y ligamentos.\n\n📲 Toca este enlace directo para agregarla fácil a la pantalla de tu celular:\n' +
+        directInstallUrl;
+      window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
     });
 
     const copyBtn = document.getElementById('btn-copy-link');
     copyBtn.addEventListener('click', async () => {
       try {
-        await navigator.clipboard.writeText(shareUrl);
-        copyBtn.textContent = '✓ ¡Link Copiado!';
+        await navigator.clipboard.writeText(directInstallUrl);
+        copyBtn.textContent = '✓ ¡Link Directo Copiado!';
         setTimeout(() => { copyBtn.textContent = '📋 Copiar Link'; }, 2200);
       } catch {}
     });

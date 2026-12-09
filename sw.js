@@ -2,7 +2,7 @@
  * BodyChisp — Service Worker para Modo Offline en iPhone y Android (PWA v5 Network-First)
  */
 
-const CACHE_NAME = 'bodychisp-codex-v5';
+const CACHE_NAME = 'bodychisp-codex-v6';
 const PRECACHE_ASSETS = [
   './',
   './index.html',
@@ -54,7 +54,7 @@ self.addEventListener('fetch', (event) => {
   if (request.url.includes('/api/info')) return;
 
   event.respondWith(
-    fetch(request)
+    fetch(request, { cache: 'no-cache' })
       .then((response) => {
         if (response && response.status === 200 && (response.type === 'basic' || response.type === 'cors')) {
           const clone = response.clone();

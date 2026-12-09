@@ -193,6 +193,14 @@ function init() {
   bindEvents();
   detectNetworkInfo();
   registerServiceWorker();
+
+  const params = new URLSearchParams(window.location.search);
+  const isStandalone =
+    window.navigator.standalone === true ||
+    window.matchMedia('(display-mode: standalone)').matches;
+  if (params.get('install') === '1' && !isStandalone) {
+    setTimeout(() => openPhoneModal({ autoFromLink: true }), 260);
+  }
 }
 
 function syncUserNameUI() {
@@ -1976,23 +1984,27 @@ function getPublicDownloadUrl() {
   return PUBLIC_DOWNLOAD_URL;
 }
 
+function getDirectInstallShareUrl() {
+  return `${getPublicShareUrl()}?install=1`;
+}
+
 function shareViaWhatsApp() {
-  const url = getPublicShareUrl();
+  const directInstallUrl = getDirectInstallShareUrl();
   const senderNote = state.userName ? ` de parte de ${state.userName}` : '';
   const msg =
-    `✨ Te comparto *BodyChisp*${senderNote} (inspirada en el Hombre de Vitruvio de Da Vinci) para rehabilitar y fortalecer cualquier músculo o ligamento del cuerpo.\n\n` +
-    `📲 Ábrela y guárdala fácil en la pantalla de tu celular aquí:\n${url}`;
-  window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+    `✨ Te comparto *BodyChisp*${senderNote} (Hombre de Vitruvio HD de Da Vinci) para rehabilitar y fortalecer cualquier músculo o ligamento del cuerpo.\n\n` +
+    `📲 Toca este enlace directo para *agregarla fácil a la pantalla de tu celular* sin hacer todo el proceso manual:\n${directInstallUrl}`;
+  window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
 }
 
 async function triggerUniversalShare() {
-  const url = getPublicShareUrl();
+  const directInstallUrl = getDirectInstallShareUrl();
   if (navigator.share) {
     try {
       await navigator.share({
-        title: 'BodyChisp · Anatomía, Rehabilitación y Fortalecimiento',
-        text: 'Explora cualquier músculo o ligamento en BodyChisp y guárdala en la pantalla de tu celular:',
-        url
+        title: 'BodyChisp · Agregar directo al Celular',
+        text: '📲 Toca este link directo para abrir y agregar BodyChisp fácil a la pantalla de tu celular:',
+        url: directInstallUrl
       });
       return;
     } catch {
@@ -2156,18 +2168,18 @@ function openPlanModal() {
   dom.utilityModal.classList.add('is-open');
 }
 
-function openPhoneModal() {
-  dom.utilitySheetTitle.textContent = '📱 Instalar en iPhone / Android y Compartir';
+function openPhoneModal({ autoFromLink = false } = {}) {
+  state.activeUtilityView = 'phone';
+  dom.utilitySheetTitle.textContent = autoFromLink
+    ? '📲 Agregar BodyChisp a tu Celular Ahora'
+    : '📲 Compartir o Agregar BodyChisp Fácil al Celular';
   dom.utilitySheetSub.textContent =
-    'Apunta la cámara de tu iPhone al Código QR blanco y negro para abrirla al instante';
+    'Sin hacer el proceso complicado de siempre: agrégala en 1 paso o envía el link de instalación directa';
 
   const publicUrl = getPublicShareUrl();
-  const publicDlUrl = getPublicDownloadUrl();
-  const preloadedQrSrc = document.getElementById('preload-qr-iphone')?.getAttribute('src');
-  const qrVisualHtml =
-    publicUrl === PUBLIC_WEB_URL && preloadedQrSrc
-      ? `<img src="${preloadedQrSrc}" alt="Código QR oficial BodyChisp para iPhone" class="qr-iphone-img" />`
-      : renderQrSvg(publicUrl, 216);
+  const directInstallUrl = getDirectInstallShareUrl();
+  const publicDlUrl = `${getPublicDownloadUrl()}?install=1`;
+  const qrVisualHtml = renderQrSvg(directInstallUrl, 206);
 
   const canPromptNative = Boolean(state.deferredInstallPrompt);
   const isIOS = /iPad|iPhone|iPod/i.test(navigator.userAgent || '');
@@ -2176,46 +2188,63 @@ function openPhoneModal() {
     <div class="phone-modal-grid">
       <div class="qr-frame">
         ${qrVisualHtml}
-        <span class="qr-url-pill" style="background:#f3f3f3;color:#111;">${publicUrl}</span>
+        <span class="qr-url-pill" style="background:#f3f3f3;color:#111;font-weight:700;">Escanea para Instalación Directa</span>
       </div>
 
       <div>
         ${
           canPromptNative
-            ? `<button type="button" id="btn-trigger-pwa-install" class="bc-primary-cta" style="margin-bottom:10px;width:100%;">
-                 📲 Guardar BodyChisp en Pantalla Principal (1 Toque)
+            ? `<button type="button" id="btn-trigger-pwa-install" class="cover-easy-install-btn" style="margin-bottom:10px;max-width:100%;">
+                 <span>⬇️</span>
+                 <span>Instalar BodyChisp en mi Celular Ahora (1 Toque)</span>
                </button>`
-            : ''
+            : isIOS
+              ? `<button type="button" id="btn-highlight-ios-direct" class="cover-easy-install-btn" style="margin-bottom:10px;max-width:100%;">
+                   <span>🍎</span>
+                   <span>Mostrar Flecha Rápida en Safari (Compartir ⬆️ → Agregar a inicio ➕)</span>
+                 </button>`
+              : `<a href="${publicDlUrl}" id="btn-quick-dl-page" class="cover-easy-install-btn" style="margin-bottom:10px;max-width:100%;text-decoration:none;">
+                   <span>📲</span>
+                   <span>Abrir Instalador Rápido para Celular (1 Paso)</span>
+                 </a>`
         }
+
+        <button type="button"
+                id="btn-modal-native-easy-share"
+                class="easy-share-native-btn"
+                style="margin-bottom:10px;">
+          <span>📤</span>
+          <span>Compartir Link Directo para Agregar al Celular</span>
+        </button>
 
         <button type="button"
                 id="btn-modal-wa-share"
                 class="cover-whatsapp-btn"
                 style="max-width:100%;margin-bottom:10px;">
           <span>💬</span>
-          <span>Compartir por medio de WhatsApp</span>
+          <span>Enviar Instalación Directa por WhatsApp</span>
         </button>
 
         <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
           <button type="button" id="btn-copy-public-url" class="set-check-btn" style="flex:1;padding:9px 12px;">
-            📋 Copiar Link para Compartir
+            📋 Copiar Link Directo (?install=1)
           </button>
           <a href="${publicDlUrl}"
              target="_blank"
              rel="noopener noreferrer"
              class="set-check-btn"
              style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;padding:9px 12px;">
-            🔗 Página de Instalación
+            🔗 Instalador Web
           </a>
         </div>
 
         <div class="anatomy-summary-box" style="margin-bottom:0;">
-          <strong>🍎 ¿Tienes iPhone? Así queda instalada en tu pantalla en 5 segundos:</strong>
-          <ol class="phone-steps-list" style="margin:6px 0 0;">
-            <li>Abre la <strong>Cámara de tu iPhone</strong>, apunta al Código QR blanco y negro y toca el aviso amarillo que sale arriba para abrirla en <strong>Safari</strong>.</li>
-            <li>En la barra inferior de Safari toca el ícono <strong>Compartir</strong> (cuadrito con flecha hacia arriba ⬆️).</li>
-            <li>Desliza un poco hacia abajo y toca <strong>"Agregar a inicio ➕"</strong> y luego <strong>"Agregar"</strong>. ¡Ya tendrás el ícono dorado de BodyChisp en tu iPhone!</li>
-          </ol>
+          <strong>⚡ Así funciona el Link Directo sin pasos complicados:</strong>
+          <ul class="phone-steps-list" style="margin:6px 0 0;padding-left:18px;">
+            <li><strong>En Android / Chrome:</strong> Al tocar el botón dorado se instala directo en <strong>1 toque</strong> sin entrar a ningún menú.</li>
+            <li><strong>Al compartirlo:</strong> Quien reciba tu link <code>?install=1</code> verá esta tarjeta abierta automáticamente lista para tocar <strong>Agregar a inicio</strong>.</li>
+            <li><strong>En iPhone (Safari):</strong> Solo toca abajo <strong>Compartir ⬆️ → Agregar a inicio ➕</strong> y queda el ícono dorado listo.</li>
+          </ul>
         </div>
       </div>
     </div>
@@ -2224,17 +2253,52 @@ function openPhoneModal() {
   document.getElementById('btn-trigger-pwa-install')?.addEventListener('click', async () => {
     if (!state.deferredInstallPrompt) return;
     state.deferredInstallPrompt.prompt();
-    await state.deferredInstallPrompt.userChoice;
+    const choice = await state.deferredInstallPrompt.userChoice;
     state.deferredInstallPrompt = null;
-    openPhoneModal();
+    if (choice?.outcome === 'accepted') {
+      dom.utilityModal.classList.remove('is-open');
+      showToast('🎉 ¡BodyChisp agregada a la pantalla de tu celular!');
+    } else {
+      openPhoneModal({ autoFromLink });
+    }
+  });
+
+  document.getElementById('btn-highlight-ios-direct')?.addEventListener('click', () => {
+    dom.utilityModal.classList.remove('is-open');
+    const iphoneBanner = document.getElementById('iphone-install-banner');
+    if (iphoneBanner) {
+      iphoneBanner.classList.remove('is-hidden');
+    }
+    showToast('👇 Toca abajo en Safari: Compartir ⬆️ → Agregar a inicio ➕');
+  });
+
+  document.getElementById('btn-modal-native-easy-share')?.addEventListener('click', async () => {
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: 'BodyChisp · Agregar directo al Celular',
+          text: '📲 Toca este enlace directo para agregar BodyChisp fácilmente a tu celular:',
+          url: directInstallUrl
+        });
+        return;
+      } catch {
+        /* usuario canceló share sheet */
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(directInstallUrl);
+      showToast('✓ ¡Link de instalación directa copiado! Pégalo donde quieras');
+    } catch {
+      shareViaWhatsApp();
+    }
   });
 
   document.getElementById('btn-modal-wa-share')?.addEventListener('click', shareViaWhatsApp);
 
   document.getElementById('btn-copy-public-url')?.addEventListener('click', async () => {
     try {
-      await navigator.clipboard.writeText(publicUrl);
-      showToast('✓ ¡Link copiado! Envíatelo o pégalo en WhatsApp');
+      await navigator.clipboard.writeText(directInstallUrl);
+      showToast('✓ ¡Link de instalación directa copiado!');
     } catch {
       showToast(`Link: ${publicUrl}`);
     }
@@ -2268,6 +2332,9 @@ function registerServiceWorker() {
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     state.deferredInstallPrompt = e;
+    if (dom.utilityModal.classList.contains('is-open') && state.activeUtilityView === 'phone') {
+      openPhoneModal();
+    }
   });
 
   // Mostrar guía automática flotante si se abre en Safari de iPhone y aún no está agregada a Inicio
@@ -2324,8 +2391,9 @@ function bindEvents() {
   dom.btnEnterExplorer.addEventListener('click', enterFreeZoom);
   dom.btnCoverSymptom?.addEventListener('click', openSymptomAssistantModal);
   dom.btnCoverShare?.addEventListener('click', triggerUniversalShare);
+  document.getElementById('btn-cover-easy-add-phone')?.addEventListener('click', () => openPhoneModal());
   document.getElementById('btn-cover-whatsapp-share')?.addEventListener('click', shareViaWhatsApp);
-  dom.btnCoverPhone.addEventListener('click', openPhoneModal);
+  dom.btnCoverPhone.addEventListener('click', () => openPhoneModal());
   dom.btnCoverSponsor?.addEventListener('click', openCommercialModal);
   dom.btnCoverBannerAd?.addEventListener('click', openCommercialModal);
   dom.btnBackCover.addEventListener('click', returnToCover);
@@ -2337,7 +2405,7 @@ function bindEvents() {
   dom.btnOpenSearch.addEventListener('click', openSearchModal);
   dom.btnOpenPlan.addEventListener('click', openPlanModal);
   dom.btnOpenSponsor?.addEventListener('click', openCommercialModal);
-  dom.btnOpenPhone.addEventListener('click', openPhoneModal);
+  dom.btnOpenPhone.addEventListener('click', () => openPhoneModal());
   dom.btnOpenJournal?.addEventListener('click', () => openJournalModal());
   dom.btnBackLamina?.addEventListener('click', openBackLaminaModal);
   dom.btnClearSport?.addEventListener('click', clearSportFilter);
