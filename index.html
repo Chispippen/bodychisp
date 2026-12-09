@@ -73,10 +73,6 @@
         <button type="button" id="btn-enter-explorer" class="bc-primary-cta">
           Explorar Cuerpo Libremente
         </button>
-        <button type="button" id="btn-cover-symptom" class="bc-pill-btn bc-pill-gold" style="padding:10px 16px;">
-          <span>❓</span>
-          <span>¿No sabes exactamente dónde te duele?</span>
-        </button>
       </div>
 
       <!-- Filtro OPCIONAL por Deporte, Vida Cotidiana o Dolores de Espalda -->
@@ -105,6 +101,9 @@
       <div class="cover-footer-note">
         Zoom HD Multi-Nivel: mientras más te acerques al cuerpo o al brazo, más músculos y ligamentos profundos podrás elegir con nitidez.
       </div>
+      <button type="button" id="btn-cover-admin" class="cover-admin-access-btn" title="Acceso exclusivo para el Administrador de BodyChisp">
+        🔐 Administrador · Diagnóstico de Usuarios
+      </button>
     </footer>
   </section>
 
@@ -132,10 +131,6 @@
       </div>
 
       <div class="header-actions-group">
-        <button type="button" id="btn-open-symptom" class="bc-glass-btn" title="¿No sabes exactamente dónde te duele? Guía de hasta 3 opciones" style="border-color:rgba(235,186,98,0.7);">
-          <span>❓</span>
-          <span class="bc-brand-text-hide-sm">¿Dónde duele?</span>
-        </button>
         <button type="button" id="btn-open-search" class="bc-glass-btn" title="Buscar entre las 54 zonas de músculos y ligamentos">
           <span>🔍</span>
           <span class="bc-brand-text-hide-sm">Buscar</span>
@@ -149,6 +144,9 @@
         </button>
         <button type="button" id="btn-open-phone" class="bc-glass-btn" title="Descargar o instalar en mi teléfono">
           <span>📱</span>
+        </button>
+        <button type="button" id="btn-open-admin" class="bc-glass-btn" title="Diagnóstico privado del Administrador">
+          <span>🔐</span>
         </button>
         <button type="button" id="btn-toggle-theme" class="bc-glass-btn" title="Cambiar modo pergamino / noche">
           <span id="theme-icon">🌙</span>
@@ -205,7 +203,7 @@
       <span id="journal-streak-pill" class="journal-streak-pill is-hidden">🔥0</span>
     </button>
 
-    <!-- Controles Inferiores: Regiones Rápidas, Filtros de Tejido y Barra de Zoom HD hasta 5.8x -->
+    <!-- Controles Inferiores: Regiones Rápidas, Filtros de Tejido, Barra de Zoom HD y Botón "¿No sabes exactamente dónde te duele?" -->
     <div class="explorer-dock">
       <div id="quick-regions-row" class="dock-scroll-row" aria-label="Zonas rápidas de acercamiento"></div>
 
@@ -230,6 +228,13 @@
           <span><i class="legend-dot" style="background:#1c6e7a"></i>Ligamento</span>
         </div>
       </div>
+
+      <!-- Botón inferior exclusivo al entrar al cuerpo humano con circulitos rojos antes y después -->
+      <button type="button" id="btn-bottom-symptom" class="bc-bottom-symptom-btn">
+        <span class="symptom-red-dot" aria-hidden="true"></span>
+        <span>¿No sabes exactamente dónde te duele?</span>
+        <span class="symptom-red-dot" aria-hidden="true"></span>
+      </button>
     </div>
   </main>
 
@@ -257,7 +262,7 @@
   </div>
 
   <!-- ====================================================================
-       MODAL DE UTILIDADES: ¿DÓNDE ME DUELE?, BITÁCORA, PUBLICIDAD, BUSCADOR Y MÓVIL
+       MODAL DE UTILIDADES: ¿DÓNDE ME DUELE?, BITÁCORA, ADMIN, PUBLICIDAD, BUSCADOR Y MÓVIL
        ==================================================================== -->
   <div id="utility-modal" class="bc-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="utility-sheet-title">
     <div class="bc-sheet">
@@ -272,6 +277,28 @@
         </div>
       </div>
       <div id="utility-sheet-body" class="sheet-body"></div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       MODAL DE REGISTRO GRATUITO (1 SOLA VEZ AL ABRIR EJERCICIOS POR PRIMERA VEZ)
+       ==================================================================== -->
+  <div id="registration-modal" class="bc-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="reg-modal-title">
+    <div class="bc-sheet bc-reg-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <div>
+          <div class="sheet-badge-row">
+            <span class="tissue-badge type-musculo" style="background:#8f5a14;color:#fff6e4;">Acceso Gratuito · 1 Sola Vez</span>
+          </div>
+          <h2 id="reg-modal-title" class="sheet-title">Personaliza tus Ejercicios Gratis</h2>
+          <p id="reg-modal-sub" class="sheet-latin">Te recordaremos automáticamente en este dispositivo para llamarte por tu nombre</p>
+        </div>
+        <div class="sheet-header-btns">
+          <button type="button" id="btn-close-registration" class="icon-circle-btn" aria-label="Cerrar registro">✕</button>
+        </div>
+      </div>
+      <div id="reg-modal-body" class="sheet-body"></div>
     </div>
   </div>
 

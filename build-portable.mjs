@@ -22,7 +22,7 @@ function toDataUri(rel, mime) {
 function stripModuleSyntax(code) {
   return code
     .replace(/^\s*import\s+[\s\S]*?from\s+['"][^'"]+['"];?\s*$/gm, '')
-    .replace(/^\s*export\s+(const|function|let|var)\s+/gm, '$1 ');
+    .replace(/^\s*export\s+(async\s+function|const|function|let|var)\s+/gm, '$1 ');
 }
 
 const htmlRaw = readText('index.html');
@@ -31,6 +31,7 @@ const cssRaw = readText('styles/main.css');
 const jsBundle = [
   stripModuleSyntax(readText('js/exercise-illustrations.js')),
   stripModuleSyntax(readText('js/qr.js')),
+  stripModuleSyntax(readText('js/telemetry.js')),
   stripModuleSyntax(readText('js/data/anatomy-upper.js')),
   stripModuleSyntax(readText('js/data/anatomy-core.js')),
   stripModuleSyntax(readText('js/data/anatomy-lower.js')),

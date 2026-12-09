@@ -16,6 +16,19 @@ import { COMMERCIAL_CONFIG, SPORT_FILTERS } from './data/monetization.js';
 import { SYMPTOM_ZONES } from './data/symptom-assistant.js';
 import { renderExerciseSVG } from './exercise-illustrations.js';
 import { renderQrSvg } from './qr.js';
+import {
+  extractFirstName,
+  loadUserProfile,
+  isUserRegistered,
+  trackSessionEntrance,
+  registerUserOnce,
+  trackBodyZoneOpened,
+  unlockAdminPrivateKey,
+  tryAutoUnlockRememberedAdmin,
+  lockAdminSession,
+  loadFullAdminDiagnostics,
+  downloadAdminCsv
+} from './telemetry.js';
 
 const MAX_ZOOM = 5.8;
 
@@ -52,6 +65,8 @@ const HISTORY_TYPES = [
 /* ==========================================================================
    ESTADO GLOBAL DE BODYCHISP
    ========================================================================== */
+const initialUserProfile = loadUserProfile();
+
 const state = {
   screen: 'cover',
   view: 'frontal',
@@ -73,9 +88,14 @@ const state = {
   // Asistente "¿No sabes exactamente dónde te duele?" (máximo 3 opciones)
   symptomZoneId: SYMPTOM_ZONES[0].id,
   selectedSymptomOptionIds: [],
-  // Nombre personalizado de cada usuario
-  userName: loadJson('bodychisp_username_v1', ''),
+  // Perfil registrado (1 sola vez) y Nombre personalizado de cada usuario
+  userProfile: initialUserProfile,
+  userName: initialUserProfile?.name || loadJson('bodychisp_username_v1', ''),
   editingUserName: false,
+  pendingRegistrationCallback: null,
+  // Sesión privada del Administrador (solo desbloqueable con PIN secreto)
+  adminPrivateKey: null,
+  adminDiagnosticsCache: null,
   // Bitácora opcional de evolución del dolor
   painLogs: loadJson('bodychisp_pain_logs_v1', []),
   savedPlan: loadJson('bodychisp_plan_v1', []),
@@ -98,28 +118,36 @@ function sanitizeCommercialOverride(ov) {
   return ov;
 }
 
+function getPersonalName() {
+  if (state.userProfile?.firstName) return state.userProfile.firstName;
+  if (state.userName) return extractFirstName(state.userName);
+  return '';
+}
+
 /* Referencias DOM */
 const dom = {
   coverScreen: document.getElementById('cover-screen'),
   explorerScreen: document.getElementById('explorer-screen'),
   coverGreeting: document.getElementById('cover-codex-greeting'),
+  coverSubtitle: document.getElementById('cover-subtitle-text'),
   coverFigureTrigger: document.getElementById('cover-figure-trigger'),
   btnEnterExplorer: document.getElementById('btn-enter-explorer'),
-  btnCoverSymptom: document.getElementById('btn-cover-symptom'),
   btnCoverShare: document.getElementById('btn-cover-share'),
   btnCoverPhone: document.getElementById('btn-cover-phone'),
   btnCoverSponsor: document.getElementById('btn-cover-sponsor'),
   btnCoverBannerAd: document.getElementById('btn-cover-banner-ad'),
+  btnCoverAdmin: document.getElementById('btn-cover-admin'),
   coverSportDetails: document.getElementById('cover-sport-details'),
   coverSportGrid: document.getElementById('cover-sport-grid'),
   btnBackCover: document.getElementById('btn-back-cover'),
   btnViewFrontal: document.getElementById('btn-view-frontal'),
   btnViewPosterior: document.getElementById('btn-view-posterior'),
-  btnOpenSymptom: document.getElementById('btn-open-symptom'),
+  btnBottomSymptom: document.getElementById('btn-bottom-symptom'),
   btnOpenSearch: document.getElementById('btn-open-search'),
   btnOpenPlan: document.getElementById('btn-open-plan'),
   btnOpenSponsor: document.getElementById('btn-open-sponsor'),
   btnOpenPhone: document.getElementById('btn-open-phone'),
+  btnOpenAdmin: document.getElementById('btn-open-admin'),
   btnToggleTheme: document.getElementById('btn-toggle-theme'),
   themeIcon: document.getElementById('theme-icon'),
   planCountBadge: document.getElementById('plan-count-badge'),
@@ -157,6 +185,11 @@ const dom = {
   utilitySheetSub: document.getElementById('utility-sheet-sub'),
   utilitySheetBody: document.getElementById('utility-sheet-body'),
   btnCloseUtility: document.getElementById('btn-close-utility'),
+  registrationModal: document.getElementById('registration-modal'),
+  regModalTitle: document.getElementById('reg-modal-title'),
+  regModalSub: document.getElementById('reg-modal-sub'),
+  regModalBody: document.getElementById('reg-modal-body'),
+  btnCloseRegistration: document.getElementById('btn-close-registration'),
   toast: document.getElementById('bc-toast')
 };
 
@@ -193,6 +226,7 @@ function init() {
   bindEvents();
   detectNetworkInfo();
   registerServiceWorker();
+  trackSessionEntrance();
 
   const params = new URLSearchParams(window.location.search);
   const isStandalone =
@@ -204,10 +238,25 @@ function init() {
 }
 
 function syncUserNameUI() {
+  const pName = getPersonalName();
   if (dom.coverGreeting) {
-    dom.coverGreeting.textContent = state.userName
-      ? `Hola, ${state.userName} · Codex BodyChisp`
+    dom.coverGreeting.textContent = pName
+      ? `¡Hola de nuevo, ${pName}! · Codex BodyChisp`
       : 'Codex Vitruvianus · BodyChisp';
+  }
+  if (dom.coverSubtitle) {
+    dom.coverSubtitle.textContent = pName
+      ? `${pName}, explora tu cuerpo para rehabilitar o fortalecer`
+      : 'El Cuerpo de Vitruvio · Rehabilitar y Fortalecer';
+  }
+  if (dom.btnEnterExplorer) {
+    dom.btnEnterExplorer.textContent = pName
+      ? `Explorar mi Cuerpo, ${pName}`
+      : 'Explorar Cuerpo Libremente';
+  }
+  const brandMini = dom.btnBackCover?.querySelector('.bc-brand-mini');
+  if (brandMini) {
+    brandMini.textContent = pName ? `BodyChisp · ${pName}` : 'BodyChisp';
   }
 }
 
@@ -535,15 +584,18 @@ function applyTransformAndBlur() {
     dom.btnBackLamina.classList.toggle('is-hidden', !isApproachingBack);
   }
 
+  const pName = getPersonalName();
+  const nameTag = pName ? `${pName} · ` : '';
+
   if (state.zoom >= 2.45 || deepVisibleCount >= 3) {
     dom.focusBannerText.textContent =
-      `Lupa HD ${state.zoom.toFixed(1)}x · Micro-Anatomía activa: todos los ligamentos profundos visibles`;
+      `${nameTag}Lupa HD ${state.zoom.toFixed(1)}x · Micro-Anatomía activa: todos los ligamentos profundos visibles`;
   } else if (mostlyFocused) {
     dom.focusBannerText.textContent =
-      `Lupa ${state.zoom.toFixed(1)}x · Músculos enfocados (acércate a 2.6x+ para ver ligamentos profundos)`;
+      `${nameTag}Lupa ${state.zoom.toFixed(1)}x · Músculos enfocados (acércate a 2.6x+ para ver ligamentos profundos)`;
   } else {
     dom.focusBannerText.textContent =
-      `Lupa ${state.zoom.toFixed(1)}x · Palabras difuminadas: haz zoom para enfocar músculos y ligamentos`;
+      `${nameTag}Lupa ${state.zoom.toFixed(1)}x · Palabras difuminadas: haz zoom para enfocar músculos y ligamentos`;
   }
 }
 
@@ -554,7 +606,12 @@ function handlePinInteraction(pin, part) {
   if (state.zoom < 1.62 && blur > 0.85) {
     const targetZ = Math.max(2.75, pin.focusZoom + 0.45);
     animateCameraTo(targetZ, pin.px, pin.py);
-    showToast(`Zona enfocada en HD: toca "${part.shortLabel}" o sus ligamentos vecinos`);
+    const pName = getPersonalName();
+    showToast(
+      pName
+        ? `${pName}, zona enfocada en HD: toca "${part.shortLabel}" o sus ligamentos vecinos`
+        : `Zona enfocada en HD: toca "${part.shortLabel}" o sus ligamentos vecinos`
+    );
     return;
   }
 
@@ -653,18 +710,133 @@ function renderQuickRegions() {
 }
 
 /* ==========================================================================
+   REGISTRO GRATUITO DE 1 SOLA VEZ (NOMBRE Y TELÉFONO AL ABRIR EJERCICIOS)
+   ========================================================================== */
+function openFirstTimeRegistrationModal({ zoneName = '', onComplete }) {
+  state.pendingRegistrationCallback = onComplete;
+
+  if (dom.regModalTitle) {
+    dom.regModalTitle.textContent = zoneName
+      ? `✨ Accede Gratis a: ${zoneName}`
+      : '✨ Acceso Gratuito a tus Ejercicios';
+  }
+  if (dom.regModalSub) {
+    dom.regModalSub.textContent =
+      'Solo te lo pedimos esta única vez para recordarte en este dispositivo y personalizar tus actividades';
+  }
+
+  dom.regModalBody.innerHTML = `
+    <form id="bc-first-reg-form" class="reg-welcome-card" novalidate>
+      <p style="margin:0 0 12px;font-size:0.84rem;color:var(--ink-secondary);line-height:1.48;">
+        Ingresa tu <strong>Nombre y Teléfono</strong> una sola vez para utilizar <strong>BodyChisp 100% gratis</strong>. A partir de hoy tu celular o computadora te reconocerá automáticamente por tu nombre en cada actividad.
+      </p>
+
+      <div id="reg-form-error" class="reg-error-msg is-hidden"></div>
+
+      <div class="reg-field-group">
+        <label class="bc-field-label" for="reg-inp-name">👤 Tu Nombre (o Nombre y Apellido)</label>
+        <input type="text"
+               id="reg-inp-name"
+               class="bc-input"
+               autocomplete="name"
+               value="${escapeAttr(state.userName || '')}"
+               placeholder="Ej. Carlos Ramírez"
+               required />
+      </div>
+
+      <div class="reg-field-group">
+        <label class="bc-field-label" for="reg-inp-phone">📱 Tu Teléfono / WhatsApp</label>
+        <input type="tel"
+               id="reg-inp-phone"
+               class="bc-input"
+               inputmode="tel"
+               autocomplete="tel"
+               placeholder="Ej. 477 123 4567"
+               required />
+      </div>
+
+      <button type="submit" class="bc-primary-cta" style="width:100%;justify-content:center;margin-top:4px;">
+        ✨ Entrar Gratis a mis Ejercicios →
+      </button>
+
+      <div style="margin-top:10px;font-size:0.73rem;color:var(--ink-muted);text-align:center;">
+        🔒 Acceso 100% gratuito · No volveremos a pedirte este registro en este dispositivo.
+      </div>
+    </form>
+  `;
+
+  const form = document.getElementById('bc-first-reg-form');
+  const errBox = document.getElementById('reg-form-error');
+  const nameInp = document.getElementById('reg-inp-name');
+  const phoneInp = document.getElementById('reg-inp-phone');
+
+  form?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const rawName = (nameInp?.value || '').trim();
+    const rawPhone = (phoneInp?.value || '').trim();
+    const digits = rawPhone.replace(/\D+/g, '');
+
+    if (rawName.length < 2) {
+      errBox.textContent = 'Por favor escribe tu nombre para poder dirigirnos a ti.';
+      errBox.classList.remove('is-hidden');
+      nameInp?.focus();
+      return;
+    }
+    if (digits.length < 8) {
+      errBox.textContent = 'Por favor ingresa un número de teléfono válido (10 dígitos).';
+      errBox.classList.remove('is-hidden');
+      phoneInp?.focus();
+      return;
+    }
+
+    const profile = registerUserOnce({
+      name: rawName,
+      phone: rawPhone,
+      initialZoneName: zoneName
+    });
+
+    state.userProfile = profile;
+    state.userName = profile.name;
+    syncUserNameUI();
+    applyTransformAndBlur();
+
+    dom.registrationModal?.classList.remove('is-open');
+    showToast(`👋 ¡Bienvenido(a), ${profile.firstName}! Tus ejercicios están listos`);
+
+    const cb = state.pendingRegistrationCallback;
+    state.pendingRegistrationCallback = null;
+    if (typeof cb === 'function') cb();
+  });
+
+  dom.registrationModal?.classList.add('is-open');
+  setTimeout(() => {
+    if (nameInp && !nameInp.value) nameInp.focus();
+    else phoneInp?.focus();
+  }, 90);
+}
+
+function closeRegistrationModal() {
+  state.pendingRegistrationCallback = null;
+  dom.registrationModal?.classList.remove('is-open');
+}
+
+/* ==========================================================================
    ASISTENTE "¿NO SABES EXACTAMENTE DÓNDE TE DUELE?" (MÁXIMO 3 OPCIONES)
    ========================================================================== */
 function openSymptomAssistantModal() {
+  const pName = getPersonalName();
   dom.utilitySheetTitle.textContent = '❓ ¿No sabes exactamente dónde te duele?';
-  dom.utilitySheetSub.textContent =
-    'Elige la región general y marca hasta 3 opciones como máximo para identificar tu lesión';
+  dom.utilitySheetSub.textContent = pName
+    ? `${pName}, elige la región general y marca hasta 3 opciones como máximo para identificar tu lesión`
+    : 'Elige la región general y marca hasta 3 opciones como máximo para identificar tu lesión';
 
   renderSymptomAssistantBody();
   dom.utilityModal.classList.add('is-open');
 }
 
 function renderSymptomAssistantBody() {
+  const pName = getPersonalName();
+  const safePName = escapeHtml(pName);
   const activeZone = SYMPTOM_ZONES.find((z) => z.id === state.symptomZoneId) || SYMPTOM_ZONES[0];
   const selectedSet = new Set(state.selectedSymptomOptionIds);
 
@@ -712,12 +884,12 @@ function renderSymptomAssistantBody() {
     topThreeMatches.length === 0
       ? `
         <div class="anatomy-summary-box" style="text-align:center;margin-bottom:0;">
-          Selecciona arriba de <strong>1 a 3 opciones</strong> sobre cómo se siente tu molestia y te mostraremos las <strong>3 partes exactas más probables</strong>.
+          ${safePName ? `<strong>${safePName}</strong>, selecciona` : 'Selecciona'} arriba de <strong>1 a 3 opciones</strong> sobre cómo se siente tu molestia y te mostraremos las <strong>3 partes exactas más probables</strong>.
         </div>
       `
       : `
         <div style="margin-bottom:8px;font-size:0.82rem;font-weight:700;color:var(--ink-primary);">
-          🎯 Zonas más probables según tus síntomas (máximo 3 sugerencias):
+          🎯 ${safePName ? `${safePName}, estas son tus zonas` : 'Zonas'} más probables según tus síntomas (máximo 3 sugerencias):
         </div>
         <div class="symptom-matches-grid">
           ${topThreeMatches
@@ -745,7 +917,7 @@ function renderSymptomAssistantBody() {
 
   dom.utilitySheetBody.innerHTML = `
     <div style="font-size:0.78rem;font-weight:700;margin-bottom:6px;color:var(--ink-secondary);">
-      1. ¿En qué área general sientes la molestia?
+      1. ${safePName ? `${safePName}, ¿en` : '¿En'} qué área general sientes la molestia?
     </div>
     <div class="symptom-zone-tabs">
       ${tabsHtml}
@@ -805,13 +977,15 @@ function renderSymptomAssistantBody() {
    SEMÁFORO INTELIGENTE DEL DOLOR (1 AL 10) + ANTECEDENTES DE LESIÓN/OPERACIÓN
    ========================================================================== */
 function getPainAssessment(score) {
+  const pName = getPersonalName();
+  const who = pName ? `${pName}, estás en ` : '';
   if (score <= 3) {
     return {
       colorClass: 'tl-green',
       dot: '🟢',
       title: `Semáforo Verde (${score}/10 · Molestia Leve)`,
       advice:
-        'Zona en fase funcional: puedes realizar los 5 ejercicios completos con movimiento lento, técnico y progresivo.'
+        `${who}fase funcional: puedes realizar los 5 ejercicios completos con movimiento lento, técnico y progresivo.`
     };
   }
   if (score <= 6) {
@@ -820,7 +994,7 @@ function getPainAssessment(score) {
       dot: '🟡',
       title: `Semáforo Amarillo (${score}/10 · Dolor Moderado)`,
       advice:
-        'Fase de protección: hoy prioriza los primeros ejercicios suaves/isométricos al 50–60% de esfuerzo y detente antes de cualquier punzada.'
+        `${who}fase de protección: hoy prioriza los primeros ejercicios suaves/isométricos al 50–60% de esfuerzo y detente antes de cualquier punzada.`
     };
   }
   return {
@@ -828,7 +1002,7 @@ function getPainAssessment(score) {
     dot: '🔴',
     title: `Semáforo Rojo (${score}/10 · Dolor Alto / Agudo)`,
     advice:
-      'Precaución máxima: evita estirar fuerte o cargar peso hoy. Solo realiza descarga mínima si alivia, y si hay hinchazón severa, bloqueo o dolor persistente acude a un médico especialista.'
+      `${pName ? `${pName}, precaución` : 'Precaución'} máxima: evita estirar fuerte o cargar peso hoy. Solo realiza descarga mínima si alivia, y si hay hinchazón severa, bloqueo o dolor persistente acude a un médico especialista.`
   };
 }
 
@@ -836,6 +1010,17 @@ function openAnatomyModal(partId, initialMode = null) {
   stopActiveTimer();
   const part = ANATOMY_BY_ID[partId];
   if (!part) return;
+
+  // Pedir Nombre y Teléfono SOLO la primera vez que el usuario toca una zona para ver ejercicios
+  if (!isUserRegistered()) {
+    openFirstTimeRegistrationModal({
+      zoneName: part.name,
+      onComplete: () => openAnatomyModal(partId, initialMode)
+    });
+    return;
+  }
+
+  trackBodyZoneOpened(part.name);
 
   state.selectedPartId = partId;
   const savedHist = state.historyByPart[partId] || { type: 'ninguno', note: '' };
@@ -900,7 +1085,9 @@ function renderSponsorPlacementCard(placementKey) {
 function renderAnatomyModalBody() {
   const part = ANATOMY_BY_ID[state.selectedPartId];
   if (!part) return;
-  const userPrefix = state.userName ? `${escapeHtml(state.userName)}, ` : '';
+  const pName = getPersonalName();
+  const safePName = escapeHtml(pName);
+  const userPrefix = safePName ? `${safePName}, ` : '';
   const isBackZone = BACK_PART_IDS.has(part.id);
 
   // PASO 1: Opciones Rehabilitar o Fortalecer
@@ -915,13 +1102,13 @@ function renderAnatomyModalBody() {
         isBackZone
           ? `<div style="text-align:center;margin-bottom:14px;">
                <button type="button" class="bc-primary-cta" data-open-back-lamina="1" style="width:100%;">
-                 📋 Ejercicios de Espalda (Abrir Lámina de 20 Ejercicios)
+                 📋 ${safePName ? `${safePName}, abrir` : 'Abrir'} Lámina de 20 Ejercicios de Espalda
                </button>
              </div>`
           : ''
       }
 
-      <h3 class="choice-prompt-title">${userPrefix ? `${userPrefix}¿qué` : '¿Qué'} deseas trabajar en esta zona?</h3>
+      <h3 class="choice-prompt-title">${userPrefix ? `${userPrefix}¿qué` : '¿Qué'} deseas trabajar hoy en esta zona?</h3>
 
       <div class="mode-choice-grid">
         <button type="button" class="mode-choice-card card-rehab" data-choose-mode="rehab">
@@ -930,7 +1117,7 @@ function renderAnatomyModalBody() {
           <p class="mode-card-desc">
             Semáforo de dolor (1 al 10) + antecedentes de lesión/operación, 5 ejercicios comunes con imagen interactiva y suplementos recomendados.
           </p>
-          <span class="mode-card-cta">Iniciar rehabilitación →</span>
+          <span class="mode-card-cta">${safePName ? `Iniciar tu rehabilitación, ${safePName} →` : 'Iniciar rehabilitación →'}</span>
         </button>
 
         <button type="button" class="mode-choice-card card-strength" data-choose-mode="strength">
@@ -939,7 +1126,7 @@ function renderAnatomyModalBody() {
           <p class="mode-card-desc">
             ${part.strengthen.length} ejercicios progresivos más comunes con imagen interactiva para ejercitar, blindar y dar potencia a esta zona.
           </p>
-          <span class="mode-card-cta">Ver ${part.strengthen.length} ejercicios para fortalecer →</span>
+          <span class="mode-card-cta">${safePName ? `Fortalecer esta zona, ${safePName} →` : `Ver ${part.strengthen.length} ejercicios para fortalecer →`}</span>
         </button>
       </div>
     `;
@@ -1013,7 +1200,7 @@ function renderAnatomyModalBody() {
         <!-- Apartado solicitado: Lesión de años anteriores, operación o similar -->
         <div class="history-section-box">
           <h4 class="history-section-title">
-            🩺 2. ¿Ya cuentas con alguna lesión de años anteriores, alguna operación o algo por el estilo en esta zona?
+            🩺 2. ${userPrefix ? `${userPrefix}¿ya` : '¿Ya'} cuentas con alguna lesión de años anteriores, alguna operación o algo por el estilo en esta zona?
           </h4>
           <div class="history-options-grid">
             ${historyBtnsHtml}
@@ -1038,7 +1225,7 @@ function renderAnatomyModalBody() {
         <div class="pain-gate-actions">
           <button type="button" class="set-check-btn" id="btn-cancel-paingate">← Volver</button>
           <button type="button" class="bc-primary-cta" id="btn-confirm-paingate">
-            Ver 5 ejercicios de Rehabilitación →
+            ${safePName ? `Ver tus 5 ejercicios de Rehabilitación, ${safePName} →` : 'Ver 5 ejercicios de Rehabilitación →'}
           </button>
         </div>
       </div>
@@ -1206,6 +1393,12 @@ function renderAnatomyModalBody() {
     `
     : renderSponsorPlacementCard('strengthProduct');
 
+  const personalRoutineBanner = safePName
+    ? `<div class="anatomy-summary-box" style="padding:9px 13px;margin-bottom:11px;font-size:0.82rem;">
+         <strong>${isRehab ? '🩹' : '💪'} Rutina personalizada para ${safePName}:</strong> Marca cada serie conforme avances y apóyate en el cronómetro integrado.
+       </div>`
+    : '';
+
   dom.anatomySheetBody.innerHTML = `
     <div class="mode-tabs-bar">
       <button type="button" class="set-check-btn" id="btn-back-choice">← Opciones</button>
@@ -1224,6 +1417,7 @@ function renderAnatomyModalBody() {
       </div>
     </div>
 
+    ${personalRoutineBanner}
     ${painBannerHtml}
 
     <div class="exercise-list ${isRehab ? 'mode-rehab' : 'mode-strength'}">
@@ -1308,11 +1502,28 @@ function bindAnatomySheetInteractions(partId) {
       const [exKey, sRaw] = btn.dataset.checkSet.split(':');
       const sNum = Number(sRaw);
       const curr = new Set(state.completedSets[exKey] || []);
-      if (curr.has(sNum)) curr.delete(sNum);
+      const wasChecked = curr.has(sNum);
+      if (wasChecked) curr.delete(sNum);
       else curr.add(sNum);
       state.completedSets[exKey] = Array.from(curr);
       saveJson('bodychisp_sets_v1', state.completedSets);
       if (navigator.vibrate) navigator.vibrate(18);
+      if (!wasChecked) {
+        const pName = getPersonalName();
+        if (curr.size >= 3) {
+          showToast(
+            pName
+              ? `🎉 ¡Excelente trabajo, ${pName}! Completaste las 3 series`
+              : '🎉 ¡Completaste las 3 series de este ejercicio!'
+          );
+        } else {
+          showToast(
+            pName
+              ? `✓ ¡Muy bien, ${pName}! Serie ${sNum} completada`
+              : `✓ Serie ${sNum} completada`
+          );
+        }
+      }
       renderAnatomyModalBody();
     });
   });
@@ -1376,8 +1587,19 @@ function updateJournalStreakBadge() {
 }
 
 function openBackLaminaModal() {
+  if (!isUserRegistered()) {
+    openFirstTimeRegistrationModal({
+      zoneName: 'Lámina de 20 Ejercicios de Espalda',
+      onComplete: () => openBackLaminaModal()
+    });
+    return;
+  }
+
+  trackBodyZoneOpened('Lámina 20 Ejercicios de Espalda');
+
   const laminaSrc = dom.preloadBackLamina?.getAttribute('src') || 'assets/lamina-ejercicios-espalda.jpg';
-  const greeting = state.userName ? `Guía visual para ${state.userName} · ` : '';
+  const pName = getPersonalName();
+  const greeting = pName ? `${pName}, aquí tienes tu guía visual · ` : '';
   dom.utilitySheetTitle.textContent = '📋 Ejercicios de Espalda (Baja y Media)';
   dom.utilitySheetSub.textContent = `${greeting}Lámina de 20 Ejercicios de Fortalecimiento y Estiramiento`;
 
@@ -1587,12 +1809,18 @@ function renderJournalContent(activePartId) {
       return;
     }
     state.userName = val;
+    if (state.userProfile) {
+      state.userProfile.name = val;
+      state.userProfile.firstName = extractFirstName(val);
+      saveJson('bodychisp_user_profile_v1', state.userProfile);
+    }
     state.editingUserName = false;
     saveJson('bodychisp_username_v1', state.userName);
     syncUserNameUI();
+    applyTransformAndBlur();
     dom.utilitySheetTitle.textContent = `📈 Bitácora de ${state.userName}`;
     dom.utilitySheetSub.textContent = `Hola ${state.userName}, aquí llevamos tu calendario de constancia y la disminución de tu dolor`;
-    showToast(`👋 ¡Bienvenido(a), ${state.userName}!`);
+    showToast(`👋 ¡Bienvenido(a), ${getPersonalName() || state.userName}!`);
     renderJournalContent(activePartId);
   };
 
@@ -2037,7 +2265,10 @@ function syncSaveStarButton() {
 }
 
 function openSearchModal() {
-  dom.utilitySheetTitle.textContent = 'Buscar Músculo o Ligamento';
+  const pName = getPersonalName();
+  dom.utilitySheetTitle.textContent = pName
+    ? `🔍 ${pName}, busca tu músculo o ligamento`
+    : 'Buscar Músculo o Ligamento';
   dom.utilitySheetSub.textContent = `${ALL_ANATOMY.length} estructuras anatómicas · Incluye todos los ligamentos del brazo y espalda`;
 
   dom.utilitySheetBody.innerHTML = `
@@ -2113,8 +2344,9 @@ function focusAndOpenPart(partId) {
 }
 
 function openPlanModal() {
-  dom.utilitySheetTitle.textContent = state.userName
-    ? `⭐ Plan Activo de ${state.userName}`
+  const pName = getPersonalName();
+  dom.utilitySheetTitle.textContent = pName
+    ? `⭐ Plan Activo de ${pName}`
     : '⭐ Mi Plan Activo en BodyChisp';
   dom.utilitySheetSub.textContent = 'Tus zonas guardadas para rehabilitar o fortalecer a diario';
 
@@ -2122,7 +2354,7 @@ function openPlanModal() {
     dom.utilitySheetBody.innerHTML = `
       <div class="anatomy-summary-box" style="text-align:center;padding:24px;">
         <p style="margin:0 0 10px;font-size:0.95rem;">
-          <strong>${state.userName ? `${escapeHtml(state.userName)}, aún` : 'Aún'} no tienes partes del cuerpo guardadas en tu plan.</strong>
+          <strong>${pName ? `${escapeHtml(pName)}, aún` : 'Aún'} no tienes partes del cuerpo guardadas en tu plan.</strong>
         </p>
         <p style="margin:0;font-size:0.84rem;">
           Haz zoom sobre el Hombre de Vitruvio, toca cualquier músculo o ligamento y pulsa la estrella <strong>⭐</strong> para guardarlo aquí.
@@ -2304,6 +2536,337 @@ function openPhoneModal({ autoFromLink = false } = {}) {
   dom.utilityModal.classList.add('is-open');
 }
 
+/* ==========================================================================
+   APARTADO PRIVADO DEL ADMINISTRADOR: DIAGNÓSTICO DE USUARIOS E INGRESOS
+   (Cifrado con llave privada RSA-2048 protegida por PIN exclusivo de Jace)
+   ========================================================================== */
+async function openAdminDiagnosticModal() {
+  state.activeUtilityView = 'admin';
+  dom.utilitySheetTitle.textContent = '🔐 Diagnóstico Exclusivo del Administrador';
+  dom.utilitySheetSub.textContent =
+    'Control privado de usuarios registrados, ingresos totales, dispositivos y zonas consultadas';
+  dom.utilityModal.classList.add('is-open');
+
+  if (!state.adminPrivateKey) {
+    state.adminPrivateKey = await tryAutoUnlockRememberedAdmin();
+  }
+
+  if (!state.adminPrivateKey) {
+    renderAdminLockedView();
+    return;
+  }
+
+  await refreshAndRenderAdminDashboard();
+}
+
+function renderAdminLockedView(errorMsg = '') {
+  dom.utilitySheetBody.innerHTML = `
+    <form id="bc-admin-unlock-form" class="admin-lock-card" novalidate>
+      <div style="font-size:2rem;margin-bottom:6px;">🔐</div>
+      <h3 style="margin:0 0 6px;font-family:var(--font-display);font-size:1.05rem;">
+        Acceso Restringido al Administrador
+      </h3>
+      <p style="margin:0 0 14px;font-size:0.82rem;color:var(--ink-secondary);line-height:1.46;">
+        Este diagnóstico está cifrado y <strong>solo puede abrirse por el administrador de BodyChisp</strong> ingresando su PIN privado.
+      </p>
+
+      ${errorMsg ? `<div class="reg-error-msg" style="text-align:left;">${escapeHtml(errorMsg)}</div>` : ''}
+
+      <div class="reg-field-group" style="text-align:left;">
+        <label class="bc-field-label" for="inp-admin-pin">🔑 PIN Privado de Administrador</label>
+        <input type="password"
+               id="inp-admin-pin"
+               class="bc-input"
+               inputmode="numeric"
+               autocomplete="current-password"
+               placeholder="Ingresa tu PIN de 6 dígitos"
+               required />
+      </div>
+
+      <label class="pain-save-check-label" style="justify-content:center;margin-bottom:12px;">
+        <input type="checkbox" id="chk-remember-admin" checked />
+        <span>Recordar mi acceso de Administrador en este celular / PC</span>
+      </label>
+
+      <button type="submit" id="btn-submit-admin-pin" class="bc-primary-cta" style="width:100%;justify-content:center;">
+        🔓 Abrir mi Diagnóstico de Usuarios →
+      </button>
+    </form>
+  `;
+
+  const form = document.getElementById('bc-admin-unlock-form');
+  const pinInput = document.getElementById('inp-admin-pin');
+  setTimeout(() => pinInput?.focus(), 80);
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const pin = pinInput?.value || '';
+    const remember = Boolean(document.getElementById('chk-remember-admin')?.checked);
+    const btn = document.getElementById('btn-submit-admin-pin');
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = 'Descifrando bóveda...';
+    }
+    try {
+      state.adminPrivateKey = await unlockAdminPrivateKey(pin, remember);
+      await refreshAndRenderAdminDashboard();
+    } catch (err) {
+      renderAdminLockedView(err.message || 'PIN de Administrador incorrecto.');
+    }
+  });
+}
+
+async function refreshAndRenderAdminDashboard() {
+  dom.utilitySheetBody.innerHTML = `
+    <div class="anatomy-summary-box" style="text-align:center;padding:24px;">
+      <strong>🔄 Sincronizando y descifrando diagnóstico en tiempo real...</strong>
+      <div style="margin-top:6px;font-size:0.8rem;color:var(--ink-muted);">
+        Consultando registros históricos y entradas en vivo desde celulares y computadoras.
+      </div>
+    </div>
+  `;
+
+  const diag = await loadFullAdminDiagnostics(state.adminPrivateKey);
+  state.adminDiagnosticsCache = diag;
+  renderAdminUnlockedView(diag);
+}
+
+function renderAdminUnlockedView(diag, filterQuery = '') {
+  const maxBar = Math.max(1, ...diag.dailySeries.map((d) => d.visits));
+  const barsHtml = diag.dailySeries
+    .map((d) => {
+      const hPct = Math.max(6, Math.round((d.visits / maxBar) * 86));
+      return `
+        <div class="admin-bar-col" title="${d.date}: ${d.visits} ingresos · ${d.registrations} nuevos registrados">
+          <span class="admin-bar-val">${d.visits || ''}</span>
+          <div class="admin-bar-fill" style="height:${hPct}px;opacity:${d.visits ? 1 : 0.24};"></div>
+          <span class="admin-bar-lbl">${d.label}</span>
+        </div>
+      `;
+    })
+    .join('');
+
+  const totalDev = Math.max(
+    1,
+    diag.deviceCounts.iphone + diag.deviceCounts.android + diag.deviceCounts.desktop
+  );
+  const pctIphone = Math.round((diag.deviceCounts.iphone / totalDev) * 100);
+  const pctAndroid = Math.round((diag.deviceCounts.android / totalDev) * 100);
+  const pctDesktop = Math.round((diag.deviceCounts.desktop / totalDev) * 100);
+
+  const zonesHtml =
+    diag.topZones.length === 0
+      ? `<div style="font-size:0.79rem;color:var(--ink-muted);">Aparecerán aquí conforme los usuarios toquen músculos y ligamentos.</div>`
+      : diag.topZones
+          .map(
+            (z) => `
+              <div class="admin-zone-row">
+                <div class="admin-zone-head">
+                  <span>${escapeHtml(z.name)}</span>
+                  <strong>${z.count}</strong>
+                </div>
+                <div class="admin-zone-track">
+                  <div class="admin-zone-fill" style="width:${z.pct}%;"></div>
+                </div>
+              </div>
+            `
+          )
+          .join('');
+
+  const q = filterQuery.trim().toLowerCase();
+  const filteredUsers = diag.usersList.filter((u) => {
+    if (!q) return true;
+    return (
+      u.name.toLowerCase().includes(q) ||
+      u.phone.toLowerCase().includes(q) ||
+      (u.dev || '').toLowerCase().includes(q) ||
+      (u.zones || []).some((z) => z.toLowerCase().includes(q))
+    );
+  });
+
+  const usersHtml =
+    filteredUsers.length === 0
+      ? `
+        <div class="anatomy-summary-box" style="text-align:center;margin-bottom:0;">
+          ${
+            diag.usersList.length === 0
+              ? 'Aún no hay personas registradas en este corte. En cuanto alguien toque una zona del cuerpo y escriba su Nombre y Teléfono, aparecerá aquí al instante.'
+              : 'Ningún usuario coincide con esa búsqueda.'
+          }
+        </div>
+      `
+      : filteredUsers
+          .map((u) => {
+            const firstStr = new Date(u.firstTs).toLocaleString('es-MX', {
+              day: '2-digit',
+              month: 'short',
+              hour: '2-digit',
+              minute: '2-digit'
+            });
+            const lastStr = new Date(u.lastTs).toLocaleString('es-MX', {
+              day: '2-digit',
+              month: 'short',
+              hour: '2-digit',
+              minute: '2-digit'
+            });
+            const zonesText =
+              u.zones && u.zones.length > 0
+                ? u.zones.map((z) => escapeHtml(z)).join(' · ')
+                : 'Exploración general';
+            const waText = encodeURIComponent(
+              `Hola ${extractFirstName(u.name)}, gracias por utilizar BodyChisp. ¿Cómo vas con tus ejercicios?`
+            );
+            return `
+              <div class="admin-user-row">
+                <div class="admin-user-top">
+                  <div>
+                    <strong style="font-size:0.94rem;">👤 ${escapeHtml(u.name)}</strong>
+                    <span class="tissue-badge type-ligamento" style="margin-left:6px;">${escapeHtml(u.dev || 'Móvil')}</span>
+                    <span class="tissue-badge type-musculo" style="margin-left:4px;">${u.visits} ${u.visits === 1 ? 'ingreso' : 'ingresos'}</span>
+                  </div>
+                  ${
+                    u.waPhone
+                      ? `<a href="https://wa.me/${escapeAttr(u.waPhone)}?text=${waText}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="admin-wa-link">
+                           💬 ${escapeHtml(u.phone)}
+                         </a>`
+                      : `<span style="font-size:0.8rem;font-weight:700;">📱 ${escapeHtml(u.phone)}</span>`
+                  }
+                </div>
+                <div style="font-size:0.74rem;color:var(--ink-secondary);">
+                  <strong>Zonas consultadas:</strong> ${zonesText}
+                </div>
+                <div style="font-size:0.7rem;color:var(--ink-muted);">
+                  Primer registro: ${firstStr} · Última entrada: ${lastStr}
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+
+  const syncTime = diag.fetchedAt.toLocaleTimeString('es-MX', {
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit'
+  });
+
+  dom.utilitySheetBody.innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+      <span style="font-size:0.75rem;color:var(--ink-muted);">
+        🟢 Actualizado en vivo: <strong>${syncTime}</strong>
+      </span>
+      <div style="display:flex;gap:7px;flex-wrap:wrap;">
+        <button type="button" id="btn-admin-refresh" class="set-check-btn">🔄 Actualizar en Vivo</button>
+        <button type="button" id="btn-admin-export-csv" class="bc-sponsor-cta" style="margin-top:0;">📥 Descargar Excel (.CSV)</button>
+        <button type="button" id="btn-admin-lock" class="set-check-btn" title="Cerrar sesión de Administrador en este dispositivo">🔒 Bloquear</button>
+      </div>
+    </div>
+
+    <div class="admin-kpi-grid">
+      <div class="admin-kpi-card">
+        <div class="admin-kpi-num">${diag.totalRegisteredUsers}</div>
+        <div class="admin-kpi-title">👥 Usuarios Registrados</div>
+        <div class="admin-kpi-sub">+${diag.newUsersToday} registrados hoy</div>
+      </div>
+      <div class="admin-kpi-card">
+        <div class="admin-kpi-num">${diag.totalVisits}</div>
+        <div class="admin-kpi-title">🚪 Ingresos Totales</div>
+        <div class="admin-kpi-sub">${diag.visitsToday} ingresos hoy</div>
+      </div>
+      <div class="admin-kpi-card">
+        <div class="admin-kpi-num">${diag.totalUniqueDevices}</div>
+        <div class="admin-kpi-title">📱 Dispositivos Únicos</div>
+        <div class="admin-kpi-sub">${diag.conversionRate}% dejaron Nombre y Tel.</div>
+      </div>
+      <div class="admin-kpi-card">
+        <div class="admin-kpi-num">${diag.returningUsersCount}</div>
+        <div class="admin-kpi-title">🔁 Usuarios Recurrentes</div>
+        <div class="admin-kpi-sub">Entraron 2 o más veces</div>
+      </div>
+    </div>
+
+    <div class="admin-section-card">
+      <h4 class="admin-section-title">
+        <span>📈 Ingresos Diarios a BodyChisp (Últimos 14 Días)</span>
+      </h4>
+      <div class="admin-bars-stage">
+        ${barsHtml}
+      </div>
+    </div>
+
+    <div class="admin-two-col">
+      <div class="admin-section-card" style="margin-bottom:0;">
+        <h4 class="admin-section-title">📱 Dispositivos que Ingresan</h4>
+        <div class="admin-zone-row">
+          <div class="admin-zone-head"><span>🍎 iPhone / iPad</span><strong>${diag.deviceCounts.iphone} (${pctIphone}%)</strong></div>
+          <div class="admin-zone-track"><div class="admin-zone-fill" style="width:${Math.max(6, pctIphone)}%;"></div></div>
+        </div>
+        <div class="admin-zone-row">
+          <div class="admin-zone-head"><span>🤖 Android</span><strong>${diag.deviceCounts.android} (${pctAndroid}%)</strong></div>
+          <div class="admin-zone-track"><div class="admin-zone-fill" style="width:${Math.max(6, pctAndroid)}%;background:linear-gradient(90deg,#1e874b,#34c772);"></div></div>
+        </div>
+        <div class="admin-zone-row" style="margin-bottom:0;">
+          <div class="admin-zone-head"><span>💻 Computadora</span><strong>${diag.deviceCounts.desktop} (${pctDesktop}%)</strong></div>
+          <div class="admin-zone-track"><div class="admin-zone-fill" style="width:${Math.max(6, pctDesktop)}%;background:linear-gradient(90deg,#b87e28,#e0ae58);"></div></div>
+        </div>
+      </div>
+
+      <div class="admin-section-card" style="margin-bottom:0;">
+        <h4 class="admin-section-title">🦴 Partes del Cuerpo Más Consultadas</h4>
+        ${zonesHtml}
+      </div>
+    </div>
+
+    <div class="admin-section-card" style="margin-bottom:0;">
+      <div class="admin-section-title">
+        <span>📋 Personas Registradas (${diag.usersList.length})</span>
+      </div>
+      <div style="margin-bottom:10px;">
+        <input type="search"
+               id="inp-admin-user-filter"
+               class="bc-input"
+               value="${escapeAttr(filterQuery)}"
+               placeholder="Buscar por nombre, teléfono, iPhone/Android o parte del cuerpo..." />
+      </div>
+      <div id="admin-users-list-box">
+        ${usersHtml}
+      </div>
+    </div>
+  `;
+
+  document.getElementById('btn-admin-refresh')?.addEventListener('click', () => {
+    refreshAndRenderAdminDashboard();
+  });
+
+  document.getElementById('btn-admin-export-csv')?.addEventListener('click', () => {
+    downloadAdminCsv(diag);
+    showToast('📥 Archivo Excel (.CSV) descargado');
+  });
+
+  document.getElementById('btn-admin-lock')?.addEventListener('click', () => {
+    lockAdminSession();
+    state.adminPrivateKey = null;
+    state.adminDiagnosticsCache = null;
+    renderAdminLockedView();
+    showToast('🔒 Diagnóstico de Administrador bloqueado');
+  });
+
+  const searchInp = document.getElementById('inp-admin-user-filter');
+  searchInp?.addEventListener('input', () => {
+    const pos = searchInp.selectionStart;
+    renderAdminUnlockedView(diag, searchInp.value);
+    const nextInp = document.getElementById('inp-admin-user-filter');
+    if (nextInp) {
+      nextInp.focus();
+      try {
+        nextInp.setSelectionRange(pos, pos);
+      } catch {}
+    }
+  });
+}
+
 async function detectNetworkInfo() {
   try {
     const res = await fetch('/api/info', { cache: 'no-store' });
@@ -2386,26 +2949,32 @@ function bindEvents() {
     }
   });
   dom.btnEnterExplorer.addEventListener('click', enterFreeZoom);
-  dom.btnCoverSymptom?.addEventListener('click', openSymptomAssistantModal);
   dom.btnCoverShare?.addEventListener('click', triggerUniversalShare);
   document.getElementById('btn-cover-easy-add-phone')?.addEventListener('click', () => openPhoneModal());
   document.getElementById('btn-cover-whatsapp-share')?.addEventListener('click', shareViaWhatsApp);
   dom.btnCoverPhone.addEventListener('click', () => openPhoneModal());
   dom.btnCoverSponsor?.addEventListener('click', openCommercialModal);
   dom.btnCoverBannerAd?.addEventListener('click', openCommercialModal);
+  dom.btnCoverAdmin?.addEventListener('click', openAdminDiagnosticModal);
   dom.btnBackCover.addEventListener('click', returnToCover);
 
   dom.btnViewFrontal.addEventListener('click', () => switchBodyView('frontal'));
   dom.btnViewPosterior.addEventListener('click', () => switchBodyView('posterior'));
 
-  dom.btnOpenSymptom?.addEventListener('click', openSymptomAssistantModal);
+  dom.btnBottomSymptom?.addEventListener('click', openSymptomAssistantModal);
   dom.btnOpenSearch.addEventListener('click', openSearchModal);
   dom.btnOpenPlan.addEventListener('click', openPlanModal);
   dom.btnOpenSponsor?.addEventListener('click', openCommercialModal);
   dom.btnOpenPhone.addEventListener('click', () => openPhoneModal());
+  dom.btnOpenAdmin?.addEventListener('click', openAdminDiagnosticModal);
   dom.btnOpenJournal?.addEventListener('click', () => openJournalModal());
   dom.btnBackLamina?.addEventListener('click', openBackLaminaModal);
   dom.btnClearSport?.addEventListener('click', clearSportFilter);
+
+  dom.btnCloseRegistration?.addEventListener('click', closeRegistrationModal);
+  dom.registrationModal?.addEventListener('click', (e) => {
+    if (e.target === dom.registrationModal) closeRegistrationModal();
+  });
 
   dom.btnToggleTheme.addEventListener('click', () => {
     applyTheme(!state.nightMode);
@@ -2576,6 +3145,7 @@ function bindEvents() {
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       closeAnatomyModal();
+      closeRegistrationModal();
       dom.utilityModal.classList.remove('is-open');
     }
   });
