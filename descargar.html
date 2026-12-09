@@ -281,9 +281,7 @@
 
     const directInstallUrl = `${shareUrl}?install=1`;
     document.getElementById('btn-native-share').addEventListener('click', () => {
-      const msg =
-        '✨ Te comparto *BodyChisp* (Hombre de Vitruvio HD de Da Vinci) para rehabilitar y fortalecer músculos y ligamentos.\n\n📲 Toca este enlace directo para agregarla fácil a la pantalla de tu celular:\n' +
-        directInstallUrl;
+      const msg = `BodyChisp\n${directInstallUrl}`;
       window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
     });
 

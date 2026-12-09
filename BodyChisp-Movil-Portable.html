@@ -12638,10 +12638,7 @@ function getDirectInstallShareUrl() {
 
 function shareViaWhatsApp() {
   const directInstallUrl = getDirectInstallShareUrl();
-  const senderNote = state.userName ? ` de parte de ${state.userName}` : '';
-  const msg =
-    `✨ Te comparto *BodyChisp*${senderNote} (Hombre de Vitruvio HD de Da Vinci) para rehabilitar y fortalecer cualquier músculo o ligamento del cuerpo.\n\n` +
-    `📲 Toca este enlace directo para *agregarla fácil a la pantalla de tu celular* sin hacer todo el proceso manual:\n${directInstallUrl}`;
+  const msg = `BodyChisp\n${directInstallUrl}`;
   window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
 }
 
