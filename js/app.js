@@ -2550,9 +2550,13 @@ function openPhoneModal({ autoFromLink = false } = {}) {
 
   dom.utilitySheetBody.innerHTML = `
     <div class="phone-modal-grid">
-      <div class="qr-frame">
+      <div class="qr-frame" style="text-align:center;">
+        <div style="font-family:var(--font-serif);font-size:0.86rem;font-weight:700;color:#1b1209;line-height:1.28;margin-bottom:6px;max-width:216px;">
+          ¿Quieres rehabilitar o fortalecer alguna parte de tu cuerpo?<br/>
+          <span style="color:#9e6616;">Esta app te enseña cómo</span>
+        </div>
         ${qrVisualHtml}
-        <span class="qr-url-pill" style="background:#f3f3f3;color:#111;font-weight:700;">Escanea para Instalación Directa</span>
+        <span class="qr-url-pill" style="background:#f3f3f3;color:#111;font-weight:700;">Escanea Gratis con tu Celular</span>
       </div>
 
       <div>
@@ -2589,16 +2593,17 @@ function openPhoneModal({ autoFromLink = false } = {}) {
           <span>Enviar Instalación Directa por WhatsApp</span>
         </button>
 
-        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
           <button type="button" id="btn-copy-public-url" class="set-check-btn" style="flex:1;padding:9px 12px;">
             📋 Copiar Link Directo (?install=1)
           </button>
-          <a href="${publicDlUrl}"
+          <a href="${publicUrl}assets/qr-cartel-bodychisp.png"
+             download="QR-BodyChisp-Promocional.png"
              target="_blank"
              rel="noopener noreferrer"
              class="set-check-btn"
-             style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;padding:9px 12px;">
-            🔗 Instalador Web
+             style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;padding:9px 12px;border-color:#b88433;font-weight:700;">
+            🖼️ Cartel QR para Imprimir / Compartir
           </a>
         </div>
 
