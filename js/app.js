@@ -2556,7 +2556,7 @@ function openPhoneModal({ autoFromLink = false } = {}) {
           <span style="color:#9e6616;">Esta app te enseña cómo</span>
         </div>
         ${qrVisualHtml}
-        <span class="qr-url-pill" style="background:#f3f3f3;color:#111;font-weight:700;">Escanea Gratis con tu Celular</span>
+        <span class="qr-url-pill" style="background:#e9f7ef;color:#146c3b;border:1px solid #82d9a8;font-weight:800;">✓ Código QR 100% Confiable y Gratis</span>
       </div>
 
       <div>
@@ -2603,7 +2603,15 @@ function openPhoneModal({ autoFromLink = false } = {}) {
              rel="noopener noreferrer"
              class="set-check-btn"
              style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;padding:9px 12px;border-color:#b88433;font-weight:700;">
-            🖼️ Cartel QR para Imprimir / Compartir
+            🖼️ Cartel QR Individual
+          </a>
+          <a href="${publicUrl}assets/lamina-12-anuncios-qr-carta.pdf"
+             download="Lamina-12-Anuncios-QR-BodyChisp-Carta.pdf"
+             target="_blank"
+             rel="noopener noreferrer"
+             class="set-check-btn"
+             style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;padding:9px 12px;border-color:#157343;color:#157343;font-weight:700;">
+            ✂️ PDF 12 Anuncios (Carta)
           </a>
         </div>
 
@@ -2678,7 +2686,7 @@ function openPhoneModal({ autoFromLink = false } = {}) {
 
 /* ==========================================================================
    APARTADO PRIVADO DEL ADMINISTRADOR: DIAGNÓSTICO DE USUARIOS E INGRESOS
-   (Cifrado con llave privada RSA-2048 protegida por PIN exclusivo de Jace)
+   (Cifrado con llave privada RSA-2048 protegida por PIN exclusivo de César)
    ========================================================================== */
 async function openAdminDiagnosticModal() {
   state.activeUtilityView = 'admin';

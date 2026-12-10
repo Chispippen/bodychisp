@@ -2,7 +2,7 @@
  * BodyChisp — Service Worker para Modo Offline en iPhone y Android (PWA v5 Network-First)
  */
 
-const CACHE_NAME = 'bodychisp-codex-v10';
+const CACHE_NAME = 'bodychisp-codex-v11';
 const PRECACHE_ASSETS = [
   './',
   './index.html',
