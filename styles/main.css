@@ -3060,3 +3060,158 @@ body.theme-night .bc-sponsor-badge {
 .admin-wa-link:hover {
   background: #166c3b;
 }
+
+/* ==========================================================================
+   CIRCULACIÓN ANIMADA ROJA CON AZUL Y UNIONES (ORIGEN ↔ INSERCIÓN) AL HACER ZOOM
+   ========================================================================== */
+#anatomy-circulation-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.bc-circ-group {
+  opacity: 0;
+  transition: opacity 0.22s ease;
+}
+
+.bc-circ-sheath {
+  fill: none;
+  stroke: rgba(255, 251, 240, 0.56);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: var(--cw-macro-sheath, 0.46);
+}
+
+.bc-circ-group.scale-medium .bc-circ-sheath {
+  stroke-width: var(--cw-med-sheath, 0.38);
+}
+
+.bc-circ-group.scale-micro .bc-circ-sheath {
+  stroke-width: var(--cw-micro-sheath, 0.31);
+}
+
+.bc-circ-red,
+.bc-circ-blue {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: var(--cw-macro-flow, 0.29);
+}
+
+.bc-circ-red {
+  stroke: #f01928;
+}
+
+.bc-circ-blue {
+  stroke: #0066ff;
+}
+
+/* Escala Macro (Músculos largos y medianos-grandes: ciclo 2.10 unidades) */
+.bc-circ-group.scale-macro .bc-circ-red {
+  stroke-dasharray: 0.94 1.16;
+  animation: bcCircRedMacro 1.55s linear infinite;
+}
+
+.bc-circ-group.scale-macro .bc-circ-blue {
+  stroke-dasharray: 0.94 1.16;
+  animation: bcCircBlueMacro 1.55s linear infinite;
+}
+
+@keyframes bcCircRedMacro {
+  from { stroke-dashoffset: 2.1; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes bcCircBlueMacro {
+  from { stroke-dashoffset: 1.05; }
+  to { stroke-dashoffset: -1.05; }
+}
+
+/* Escala Media (Tendones, cuello, antebrazo, Aquiles, colaterales: ciclo 1.40 unidades) */
+.bc-circ-group.scale-medium .bc-circ-red,
+.bc-circ-group.scale-medium .bc-circ-blue {
+  stroke-width: var(--cw-med-flow, 0.24);
+}
+
+.bc-circ-group.scale-medium .bc-circ-red {
+  stroke-dasharray: 0.62 0.78;
+  animation: bcCircRedMed 1.38s linear infinite;
+}
+
+.bc-circ-group.scale-medium .bc-circ-blue {
+  stroke-dasharray: 0.62 0.78;
+  animation: bcCircBlueMed 1.38s linear infinite;
+}
+
+@keyframes bcCircRedMed {
+  from { stroke-dashoffset: 1.4; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes bcCircBlueMed {
+  from { stroke-dashoffset: 0.7; }
+  to { stroke-dashoffset: -0.7; }
+}
+
+/* Escala Micro (Ligamentos finos de hombro, codo, muñeca, rodilla y tobillo: ciclo 0.80 unidades) */
+.bc-circ-group.scale-micro .bc-circ-red,
+.bc-circ-group.scale-micro .bc-circ-blue {
+  stroke-width: var(--cw-micro-flow, 0.2);
+}
+
+.bc-circ-group.scale-micro .bc-circ-red {
+  stroke-dasharray: 0.36 0.44;
+  animation: bcCircRedMicro 1.18s linear infinite;
+}
+
+.bc-circ-group.scale-micro .bc-circ-blue {
+  stroke-dasharray: 0.36 0.44;
+  animation: bcCircBlueMicro 1.18s linear infinite;
+}
+
+@keyframes bcCircRedMicro {
+  from { stroke-dashoffset: 0.8; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes bcCircBlueMicro {
+  from { stroke-dashoffset: 0.4; }
+  to { stroke-dashoffset: -0.4; }
+}
+
+/* Nodos de Unión Anatómica (Puntos exactos de Origen e Inserción ósea/tendinosa) */
+.bc-circ-anchor-ring {
+  fill: rgba(255, 252, 245, 0.94);
+  stroke: #0066ff;
+  stroke-width: var(--cw-anchor-stroke, 0.1);
+}
+
+.bc-circ-anchor-core {
+  fill: #f01928;
+  animation: bcAnchorBeat 1.35s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes bcAnchorBeat {
+  0%, 100% { opacity: 0.88; }
+  50% { opacity: 1; }
+}
+
+/* Resaltado máximo cuando el usuario señala o toca una estructura específica */
+.bc-circ-group.is-spotlight {
+  opacity: 1 !important;
+}
+
+.bc-circ-group.is-spotlight .bc-circ-sheath {
+  stroke: rgba(255, 244, 198, 0.92);
+}
+
+.bc-circ-group.is-dimmed {
+  opacity: 0.18 !important;
+}
+

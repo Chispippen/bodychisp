@@ -39,6 +39,7 @@ const jsBundle = [
   stripModuleSyntax(readText('js/data/index.js')),
   stripModuleSyntax(readText('js/data/monetization.js')),
   stripModuleSyntax(readText('js/data/symptom-assistant.js')),
+  stripModuleSyntax(readText('js/data/anatomy-circulation.js')),
   stripModuleSyntax(readText('js/app.js'))
 ].join('\n\n');
 

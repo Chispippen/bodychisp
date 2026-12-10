@@ -14,6 +14,7 @@ import {
 } from './data/index.js';
 import { COMMERCIAL_CONFIG, SPORT_FILTERS } from './data/monetization.js';
 import { SYMPTOM_ZONES } from './data/symptom-assistant.js';
+import { ANATOMY_CIRCULATION_FLOWS } from './data/anatomy-circulation.js';
 import { renderExerciseSVG } from './exercise-illustrations.js';
 import { renderQrSvg } from './qr.js';
 import {
@@ -72,6 +73,7 @@ const state = {
   view: 'frontal',
   filter: 'all',
   activeSportId: null,
+  hoveredPartId: null,
   zoom: 1.0,
   panX: 0,
   panY: 0,
@@ -164,6 +166,7 @@ const dom = {
   stage: document.getElementById('zoom-stage'),
   imgFrontal: document.getElementById('img-frontal'),
   imgPosterior: document.getElementById('img-posterior'),
+  circulationSvg: document.getElementById('anatomy-circulation-svg'),
   leadersSvg: document.getElementById('anatomy-leaders-svg'),
   pinsLayer: document.getElementById('anatomy-pins-layer'),
   quickRegionsRow: document.getElementById('quick-regions-row'),
@@ -195,6 +198,8 @@ const dom = {
 
 let activePinNodes = [];
 let vectorBandNodes = [];
+let circulationNodes = [];
+let spotlightTimeout = null;
 let cameraAnimFrame = null;
 let toastTimeout = null;
 
@@ -409,21 +414,101 @@ function switchBodyView(view) {
   applyTransformAndBlur();
 }
 
+function setSpotlightPart(partId, autoClearMs = 0) {
+  clearTimeout(spotlightTimeout);
+  state.hoveredPartId = partId || null;
+  for (const cn of circulationNodes) {
+    if (cn.isFilteredOut) continue;
+    const isMatch = Boolean(partId && cn.flow.id === partId);
+    cn.group.classList.toggle('is-spotlight', isMatch);
+    cn.group.classList.toggle('is-dimmed', Boolean(partId && !isMatch && state.zoom >= 1.25));
+  }
+  if (partId && autoClearMs > 0) {
+    spotlightTimeout = setTimeout(() => setSpotlightPart(null), autoClearMs);
+  }
+}
+
 /* ==========================================================================
-   RENDERIZADO MULTI-NIVEL HD: MÚSCULOS + LIGAMENTOS PROFUNDOS AL ACERCAR ZOOM
+   RENDERIZADO MULTI-NIVEL HD: MÚSCULOS + LIGAMENTOS + CIRCULACIÓN ROJA/AZUL
    ========================================================================== */
 function renderAnatomicalPins() {
   const pins = state.view === 'frontal' ? FRONTAL_PINS : POSTERIOR_PINS;
   const vectorPaths = VECTOR_LIGAMENT_BANDS[state.view] || [];
+  const circFlows = ANATOMY_CIRCULATION_FLOWS[state.view] || [];
   const activeSport = SPORT_FILTERS.find((s) => s.id === state.activeSportId);
   const sportSet = activeSport ? new Set(activeSport.partIds) : null;
 
+  if (dom.circulationSvg) dom.circulationSvg.innerHTML = '';
   dom.leadersSvg.innerHTML = '';
   dom.pinsLayer.innerHTML = '';
   activePinNodes = [];
   vectorBandNodes = [];
+  circulationNodes = [];
 
   const svgNS = 'http://www.w3.org/2000/svg';
+
+  // 0. Circulación dinámica Roja con Azul (Origen ↔ Inserción en todas las partes del cuerpo)
+  if (dom.circulationSvg) {
+    for (const flow of circFlows) {
+      const part = ANATOMY_BY_ID[flow.id];
+      const isFilteredOut = state.filter !== 'all' && part && part.category !== state.filter;
+      const isSportMatch = sportSet ? sportSet.has(flow.id) : false;
+
+      const g = document.createElementNS(svgNS, 'g');
+      g.setAttribute(
+        'class',
+        `bc-circ-group scale-${flow.scale} ${isFilteredOut ? 'bc-pin-filtered-out' : ''}`
+      );
+      g.setAttribute('data-circ-id', flow.id);
+
+      for (const d of flow.paths) {
+        const sheath = document.createElementNS(svgNS, 'path');
+        sheath.setAttribute('d', d);
+        sheath.setAttribute('class', 'bc-circ-sheath');
+        g.appendChild(sheath);
+
+        const redFlow = document.createElementNS(svgNS, 'path');
+        redFlow.setAttribute('d', d);
+        redFlow.setAttribute('class', 'bc-circ-red');
+        g.appendChild(redFlow);
+
+        const blueFlow = document.createElementNS(svgNS, 'path');
+        blueFlow.setAttribute('d', d);
+        blueFlow.setAttribute('class', 'bc-circ-blue');
+        g.appendChild(blueFlow);
+      }
+
+      // Puntos de unión ósea / tendinosa (compensados 4:3 para verse 100% circulares)
+      const outerRx = flow.scale === 'micro' ? 0.22 : flow.scale === 'medium' ? 0.27 : 0.32;
+      const outerRy = Number((outerRx * 0.748).toFixed(3));
+      const innerRx = Number((outerRx * 0.48).toFixed(3));
+      const innerRy = Number((outerRy * 0.48).toFixed(3));
+
+      const anchorNodes = [];
+      for (const [ax, ay] of flow.anchors) {
+        const ring = document.createElementNS(svgNS, 'ellipse');
+        ring.setAttribute('cx', String(ax));
+        ring.setAttribute('cy', String(ay));
+        ring.setAttribute('rx', String(outerRx));
+        ring.setAttribute('ry', String(outerRy));
+        ring.setAttribute('class', 'bc-circ-anchor-ring');
+        g.appendChild(ring);
+
+        const core = document.createElementNS(svgNS, 'ellipse');
+        core.setAttribute('cx', String(ax));
+        core.setAttribute('cy', String(ay));
+        core.setAttribute('rx', String(innerRx));
+        core.setAttribute('ry', String(innerRy));
+        core.setAttribute('class', 'bc-circ-anchor-core');
+        g.appendChild(core);
+
+        anchorNodes.push({ ring, core, baseOuterRx: outerRx, baseOuterRy: outerRy, baseInnerRx: innerRx, baseInnerRy: innerRy });
+      }
+
+      dom.circulationSvg.appendChild(g);
+      circulationNodes.push({ flow, group: g, isFilteredOut, isSportMatch, anchorNodes });
+    }
+  }
 
   // 1. Trazos vectoriales HD de ligamentos (nitidez infinita al acercarse al brazo, espalda o rodilla)
   for (const d of vectorPaths) {
@@ -463,6 +548,8 @@ function renderAnatomicalPins() {
     dot.style.left = `${pin.px}%`;
     dot.style.top = `${pin.py}%`;
     dot.setAttribute('aria-label', part.name);
+    dot.addEventListener('mouseenter', () => setSpotlightPart(part.id));
+    dot.addEventListener('mouseleave', () => setSpotlightPart(null));
     dot.addEventListener('click', (e) => {
       e.stopPropagation();
       handlePinInteraction(pin, part);
@@ -475,8 +562,14 @@ function renderAnatomicalPins() {
     label.style.top = `${pin.ly}%`;
     label.innerHTML = `<span class="bc-label-tag"></span><span>${part.shortLabel}</span>`;
 
-    label.addEventListener('mouseenter', () => dot.classList.add('is-highlighted'));
-    label.addEventListener('mouseleave', () => dot.classList.remove('is-highlighted'));
+    label.addEventListener('mouseenter', () => {
+      dot.classList.add('is-highlighted');
+      setSpotlightPart(part.id);
+    });
+    label.addEventListener('mouseleave', () => {
+      dot.classList.remove('is-highlighted');
+      setSpotlightPart(null);
+    });
     label.addEventListener('click', (e) => {
       e.stopPropagation();
       handlePinInteraction(pin, part);
@@ -491,7 +584,7 @@ function renderAnatomicalPins() {
 
 /**
  * Transformación 2D sin bloqueo de textura GPU (mantiene nitidez HD en los músculos al hacer zoom)
- * + aparición progresiva de micro-ligamentos al acercarse más al cuerpo/brazo.
+ * + circulación dinámica Roja con Azul que muestra de dónde a dónde va cada músculo y ligamento.
  */
 function applyTransformAndBlur() {
   clampPan();
@@ -506,8 +599,20 @@ function applyTransformAndBlur() {
   dom.stage.style.setProperty('--pin-counter-scale', pinCounter);
   dom.stage.style.setProperty('--label-counter-scale', labelCounter);
 
+  // Calibrar grosor de circulación Roja/Azul según el zoom para nitidez quirúrgica hasta 5.8x
+  if (dom.circulationSvg) {
+    const wScale = Math.pow(state.zoom, -0.44);
+    dom.circulationSvg.style.setProperty('--cw-macro-sheath', (0.48 * wScale).toFixed(3));
+    dom.circulationSvg.style.setProperty('--cw-macro-flow', (0.3 * wScale).toFixed(3));
+    dom.circulationSvg.style.setProperty('--cw-med-sheath', (0.4 * wScale).toFixed(3));
+    dom.circulationSvg.style.setProperty('--cw-med-flow', (0.25 * wScale).toFixed(3));
+    dom.circulationSvg.style.setProperty('--cw-micro-sheath', (0.32 * wScale).toFixed(3));
+    dom.circulationSvg.style.setProperty('--cw-micro-flow', (0.2 * wScale).toFixed(3));
+    dom.circulationSvg.style.setProperty('--cw-anchor-stroke', (0.105 * wScale).toFixed(3));
+  }
+
   // Iluminar gradualmente las bandas vectoriales de ligamentos al hacer zoom > 1.5x
-  const vecOpacity = Math.min(0.95, Math.max(0, (state.zoom - 1.35) / 1.3)).toFixed(2);
+  const vecOpacity = Math.min(0.55, Math.max(0, (state.zoom - 1.45) / 1.4)).toFixed(2);
   for (const vb of vectorBandNodes) {
     vb.halo.style.opacity = vecOpacity;
     vb.core.style.opacity = vecOpacity;
@@ -520,6 +625,34 @@ function applyTransformAndBlur() {
   if (stageRect.width > 0 && stageRect.height > 0) {
     viewCenterX = (((vpRect.left + vpRect.width / 2) - stageRect.left) / stageRect.width) * 100;
     viewCenterY = (((vpRect.top + vpRect.height / 2) - stageRect.top) / stageRect.height) * 100;
+  }
+
+  // Activar la circulación Roja con Azul de músculos y ligamentos conforme el usuario se acerca al cuerpo
+  const anchorCounter = Math.pow(state.zoom, -0.4);
+  for (const cn of circulationNodes) {
+    if (cn.isFilteredOut) continue;
+    const { flow, group, isSportMatch, anchorNodes } = cn;
+
+    for (const an of anchorNodes) {
+      an.ring.setAttribute('rx', (an.baseOuterRx * anchorCounter).toFixed(3));
+      an.ring.setAttribute('ry', (an.baseOuterRy * anchorCounter).toFixed(3));
+      an.core.setAttribute('rx', (an.baseInnerRx * anchorCounter).toFixed(3));
+      an.core.setAttribute('ry', (an.baseInnerRy * anchorCounter).toFixed(3));
+    }
+
+    if (!isSportMatch && state.zoom < flow.minZoom) {
+      group.style.opacity = '0';
+      continue;
+    }
+
+    const distToFocus = Math.hypot(flow.cx - viewCenterX, flow.cy - viewCenterY);
+    const focusBoost = state.zoom > 1.25 ? Math.max(0, (1 - distToFocus / 34) * 0.22) : 0;
+    const rampSpan = flow.scale === 'micro' ? 0.62 : 0.52;
+    const rawProg = isSportMatch
+      ? Math.min(1, Math.max(0.68, (state.zoom - 1.0) / 0.45))
+      : Math.min(1, Math.max(0, (state.zoom - flow.minZoom) / rampSpan));
+    const finalOp = Math.min(0.96, rawProg * 0.8 + focusBoost);
+    group.style.opacity = finalOp.toFixed(2);
   }
 
   let sharpCount = 0;
@@ -589,13 +722,13 @@ function applyTransformAndBlur() {
 
   if (state.zoom >= 2.45 || deepVisibleCount >= 3) {
     dom.focusBannerText.textContent =
-      `${nameTag}Lupa HD ${state.zoom.toFixed(1)}x · Micro-Anatomía activa: todos los ligamentos profundos visibles`;
-  } else if (mostlyFocused) {
+      `${nameTag}Lupa HD ${state.zoom.toFixed(1)}x · Circulación 🔴🔵 activa: uniones de músculos y ligamentos profundos`;
+  } else if (mostlyFocused || state.zoom >= 1.35) {
     dom.focusBannerText.textContent =
-      `${nameTag}Lupa ${state.zoom.toFixed(1)}x · Músculos enfocados (acércate a 2.6x+ para ver ligamentos profundos)`;
+      `${nameTag}Lupa ${state.zoom.toFixed(1)}x · Uniones 🔴🔵 visibles (acércate a 2.5x+ para ver micro-ligamentos)`;
   } else {
     dom.focusBannerText.textContent =
-      `${nameTag}Lupa ${state.zoom.toFixed(1)}x · Palabras difuminadas: haz zoom para enfocar músculos y ligamentos`;
+      `${nameTag}Lupa ${state.zoom.toFixed(1)}x · Acércate al cuerpo para activar la circulación 🔴🔵 de uniones`;
   }
 }
 
@@ -606,15 +739,17 @@ function handlePinInteraction(pin, part) {
   if (state.zoom < 1.62 && blur > 0.85) {
     const targetZ = Math.max(2.75, pin.focusZoom + 0.45);
     animateCameraTo(targetZ, pin.px, pin.py);
+    setSpotlightPart(part.id, 2600);
     const pName = getPersonalName();
     showToast(
       pName
-        ? `${pName}, zona enfocada en HD: toca "${part.shortLabel}" o sus ligamentos vecinos`
-        : `Zona enfocada en HD: toca "${part.shortLabel}" o sus ligamentos vecinos`
+        ? `${pName}, unión 🔴🔵 de "${part.shortLabel}" enfocada: toca de nuevo para ejercicios`
+        : `Unión 🔴🔵 de "${part.shortLabel}" enfocada: toca de nuevo para abrir ejercicios`
     );
     return;
   }
 
+  setSpotlightPart(part.id, 1800);
   openAnatomyModal(part.id, null);
 }
 
