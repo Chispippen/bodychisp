@@ -3215,3 +3215,131 @@ body.theme-night .bc-sponsor-badge {
   opacity: 0.18 !important;
 }
 
+/* ==========================================================================
+   CALENTAMIENTO EXPRÉS (3 MIN), GUÍA HIELO vs CALOR Y DECISIÓN DE JUEGO
+   ========================================================================== */
+.cover-warmup-quick-btn {
+  width: 100%;
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(235, 165, 75, 0.58);
+  background: linear-gradient(135deg, rgba(182, 61, 40, 0.34), rgba(216, 167, 86, 0.24));
+  color: #fff3da;
+  font-size: 0.77rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.18s ease;
+}
+
+.cover-warmup-quick-btn:hover {
+  background: linear-gradient(135deg, rgba(182, 61, 40, 0.5), rgba(216, 167, 86, 0.36));
+  border-color: #f4c977;
+}
+
+.active-sport-banner {
+  max-width: calc(100vw - 20px);
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.sport-warmup-pill-btn {
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(244, 198, 114, 0.65);
+  background: linear-gradient(135deg, #b63d28, #cf6227);
+  color: #fffaf0;
+  font-size: 0.71rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.16s ease, filter 0.16s ease;
+}
+
+.sport-warmup-pill-btn:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.warmup-sport-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.warmup-sport-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-codex);
+  background: rgba(186, 150, 96, 0.12);
+  color: var(--ink-primary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.warmup-sport-chip.is-active {
+  background: var(--accent-sanguine);
+  border-color: var(--accent-sanguine);
+  color: #ffffff;
+}
+
+.warmup-simple-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--border-codex);
+  background: var(--bg-parchment-light);
+  box-shadow: var(--shadow-card);
+}
+
+@media (max-width: 480px) {
+  .warmup-simple-card {
+    flex-wrap: wrap;
+  }
+}
+
+.traffic-light-play-line {
+  margin-top: 7px;
+  padding-top: 6px;
+  border-top: 1px dashed rgba(0, 0, 0, 0.16);
+  font-size: 0.81rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.theme-night .traffic-light-play-line {
+  border-top-color: rgba(255, 240, 210, 0.18);
+}
+
+.ice-heat-simple-box {
+  padding: 10px 13px;
+  border-radius: 13px;
+  border: 1px solid var(--border-codex);
+  background: rgba(186, 150, 96, 0.11);
+  margin-bottom: 12px;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--ink-primary);
+}
+
+.ice-heat-heading {
+  font-weight: 800;
+  font-size: 0.82rem;
+  margin-bottom: 4px;
+  color: var(--ink-primary);
+}
+
+.ice-heat-row + .ice-heat-row {
+  margin-top: 3px;
+}
+
+

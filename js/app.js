@@ -140,6 +140,7 @@ const dom = {
   btnCoverBannerAd: document.getElementById('btn-cover-banner-ad'),
   btnCoverAdmin: document.getElementById('btn-cover-admin'),
   coverSportDetails: document.getElementById('cover-sport-details'),
+  btnCoverWarmup: document.getElementById('btn-cover-warmup'),
   coverSportGrid: document.getElementById('cover-sport-grid'),
   btnBackCover: document.getElementById('btn-back-cover'),
   btnViewFrontal: document.getElementById('btn-view-frontal'),
@@ -157,6 +158,7 @@ const dom = {
   focusBannerText: document.getElementById('focus-banner-text'),
   activeSportBanner: document.getElementById('active-sport-banner'),
   activeSportLabel: document.getElementById('active-sport-label'),
+  btnSportWarmup: document.getElementById('btn-sport-warmup'),
   btnClearSport: document.getElementById('btn-clear-sport'),
   btnBackLamina: document.getElementById('btn-back-lamina'),
   preloadBackLamina: document.getElementById('preload-back-lamina'),
@@ -366,8 +368,110 @@ function syncSportBanner() {
     dom.activeSportBanner.classList.add('is-hidden');
     return;
   }
-  dom.activeSportLabel.textContent = `${sport.icon} Destacando: ${sport.label}`;
+  dom.activeSportLabel.textContent = `${sport.icon} ${sport.label}`;
   dom.activeSportBanner.classList.remove('is-hidden');
+}
+
+function openWarmupModal(requestedSportId = null) {
+  stopActiveTimer();
+  const sport =
+    SPORT_FILTERS.find((s) => s.id === requestedSportId) ||
+    SPORT_FILTERS.find((s) => s.id === state.activeSportId) ||
+    SPORT_FILTERS.find((s) => s.id === 'padel_tenis') ||
+    SPORT_FILTERS[0];
+  if (!sport) return;
+
+  const pName = getPersonalName();
+  const safePName = escapeHtml(pName);
+
+  dom.utilitySheetTitle.textContent = pName
+    ? `🔥 ${pName}, Calentamiento de 3 Minutos`
+    : '🔥 Calentamiento Exprés de 3 Minutos';
+  dom.utilitySheetSub.textContent = `${sport.icon} ${sport.label} · 3 movimientos sencillos (1 minuto cada uno) antes de empezar`;
+
+  const chipsHtml = SPORT_FILTERS.map(
+    (s) => `
+      <button type="button"
+              class="warmup-sport-chip ${s.id === sport.id ? 'is-active' : ''}"
+              data-warmup-sport="${s.id}">
+        <span>${s.icon}</span>
+        <span>${s.label}</span>
+      </button>
+    `
+  ).join('');
+
+  const items = sport.warmup || [];
+  const cardsHtml = items
+    .map(
+      (item, idx) => `
+        <div class="warmup-simple-card">
+          <div class="exercise-thumb-box" style="width:78px;height:78px;" title="Movimiento ${idx + 1}">
+            ${renderExerciseSVG(item.pose, { large: false, paused: false, mode: 'strength' })}
+          </div>
+          <div class="exercise-info">
+            <div class="exercise-top-line">
+              <span class="exercise-num">Minuto ${idx + 1}</span>
+              <span class="exercise-dose" style="color:var(--accent-sanguine);">1 minuto</span>
+            </div>
+            <h4 class="exercise-title">${item.title}</h4>
+            <p class="exercise-short-desc">${item.desc}</p>
+          </div>
+          <button type="button"
+                  class="timer-btn"
+                  style="flex-shrink:0;"
+                  data-warmup-timer="wu_${sport.id}_${idx}"
+                  data-timer-sec="${item.timerSec || 60}">
+            ⏱ Cronómetro ${item.timerSec || 60}s
+          </button>
+        </div>
+      `
+    )
+    .join('');
+
+  dom.utilitySheetBody.innerHTML = `
+    <div style="font-size:0.77rem;font-weight:700;margin-bottom:6px;color:var(--ink-secondary);">
+      ${safePName ? `${safePName}, elige` : 'Elige'} tu deporte o actividad:
+    </div>
+    <div class="warmup-sport-chips">
+      ${chipsHtml}
+    </div>
+
+    <div class="exercise-list" style="margin-bottom:14px;">
+      ${cardsHtml}
+    </div>
+
+    <button type="button" id="btn-warmup-go-body" class="bc-primary-cta" style="width:100%;">
+      ${sport.icon} Ver zonas de ${sport.label} en el cuerpo →
+    </button>
+  `;
+
+  dom.utilitySheetBody.querySelectorAll('[data-warmup-sport]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      openWarmupModal(btn.dataset.warmupSport);
+    });
+  });
+
+  dom.utilitySheetBody.querySelectorAll('[data-warmup-timer]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      toggleExerciseTimer(btn);
+    });
+  });
+
+  document.getElementById('btn-warmup-go-body')?.addEventListener('click', () => {
+    stopActiveTimer();
+    state.activeSportId = sport.id;
+    if (dom.coverSportDetails) dom.coverSportDetails.open = false;
+    dom.utilityModal.classList.remove('is-open');
+    enterExplorer(sport.defaultView);
+    syncSportBanner();
+    renderAnatomicalPins();
+    if (sport.id === 'dolores_espalda') {
+      animateCameraTo(2.45, 50, 42);
+    }
+    applyTransformAndBlur();
+  });
+
+  dom.utilityModal.classList.add('is-open');
 }
 
 /* ==========================================================================
@@ -1120,7 +1224,9 @@ function getPainAssessment(score) {
       dot: '🟢',
       title: `Semáforo Verde (${score}/10 · Molestia Leve)`,
       advice:
-        `${who}fase funcional: puedes realizar los 5 ejercicios completos con movimiento lento, técnico y progresivo.`
+        `${who}fase funcional: puedes realizar los 5 ejercicios completos con movimiento lento, técnico y progresivo.`,
+      playDecision:
+        '✅ ¿Puedo jugar o entrenar hoy? SÍ — solo calienta bien esta zona 3 minutos antes de empezar.'
     };
   }
   if (score <= 6) {
@@ -1129,7 +1235,9 @@ function getPainAssessment(score) {
       dot: '🟡',
       title: `Semáforo Amarillo (${score}/10 · Dolor Moderado)`,
       advice:
-        `${who}fase de protección: hoy prioriza los primeros ejercicios suaves/isométricos al 50–60% de esfuerzo y detente antes de cualquier punzada.`
+        `${who}fase de protección: hoy prioriza los primeros ejercicios suaves/isométricos al 50–60% de esfuerzo y detente antes de cualquier punzada.`,
+      playDecision:
+        '⚠️ ¿Puedo jugar o entrenar hoy? SOLO SUAVE — baja intensidad, sin impactos bruscos, y haz estos ejercicios al terminar.'
     };
   }
   return {
@@ -1137,7 +1245,9 @@ function getPainAssessment(score) {
     dot: '🔴',
     title: `Semáforo Rojo (${score}/10 · Dolor Alto / Agudo)`,
     advice:
-      `${pName ? `${pName}, precaución` : 'Precaución'} máxima: evita estirar fuerte o cargar peso hoy. Solo realiza descarga mínima si alivia, y si hay hinchazón severa, bloqueo o dolor persistente acude a un médico especialista.`
+      `${pName ? `${pName}, precaución` : 'Precaución'} máxima: evita estirar fuerte o cargar peso hoy. Solo realiza descarga mínima si alivia, y si hay hinchazón severa, bloqueo o dolor persistente acude a un médico especialista.`,
+    playDecision:
+      '🛑 ¿Puedo jugar o entrenar hoy? NO — hoy para y no cargues peso (sobre todo si hubo chasquido o hinchazón); descansa y busca revisión médica.'
   };
 }
 
@@ -1330,6 +1440,7 @@ function renderAnatomyModalBody() {
         <div class="traffic-light-box ${info.colorClass}">
           <strong>${info.dot} ${info.title}:</strong><br/>
           ${info.advice}
+          <div class="traffic-light-play-line">${info.playDecision}</div>
         </div>
 
         <!-- Apartado solicitado: Lesión de años anteriores, operación o similar -->
@@ -1503,6 +1614,7 @@ function renderAnatomyModalBody() {
             <button type="button" class="pain-summary-chip" id="btn-reopen-paingate">Editar dolor / antecedentes</button>
           </div>
           <div style="margin-top:3px;font-size:0.79rem;">${painInfo.advice}</div>
+          <div class="traffic-light-play-line">${painInfo.playDecision}</div>
           ${
             histMeta.advice
               ? `<div style="margin-top:6px;padding-top:6px;border-top:1px dashed rgba(0,0,0,0.14);font-size:0.78rem;">
@@ -1514,6 +1626,16 @@ function renderAnatomyModalBody() {
         </div>
       `
       : '';
+
+  const iceHeatBannerHtml = isRehab
+    ? `
+      <div class="ice-heat-simple-box">
+        <div class="ice-heat-heading">🧊 ¿Me pongo Hielo o 🔥 Calor?</div>
+        <div class="ice-heat-row">❄️ <strong>Golpe reciente o hinchazón (primeras 48 h):</strong> Hielo 10 a 12 min envuelto en toalla.</div>
+        <div class="ice-heat-row">🔥 <strong>Rigidez o contractura de varios días:</strong> Calor tibio 15 min antes de tus ejercicios.</div>
+      </div>
+    `
+    : '';
 
   const rehabFooterHtml = isRehab
     ? `
@@ -1554,6 +1676,7 @@ function renderAnatomyModalBody() {
 
     ${personalRoutineBanner}
     ${painBannerHtml}
+    ${iceHeatBannerHtml}
 
     <div class="exercise-list ${isRehab ? 'mode-rehab' : 'mode-strength'}">
       ${cardsHtml}
@@ -3104,6 +3227,7 @@ function bindEvents() {
   dom.btnCoverSponsor?.addEventListener('click', openCommercialModal);
   dom.btnCoverBannerAd?.addEventListener('click', openCommercialModal);
   dom.btnCoverAdmin?.addEventListener('click', openAdminDiagnosticModal);
+  dom.btnCoverWarmup?.addEventListener('click', () => openWarmupModal(state.activeSportId || 'padel_tenis'));
   dom.btnBackCover.addEventListener('click', returnToCover);
 
   dom.btnViewFrontal.addEventListener('click', () => switchBodyView('frontal'));
@@ -3117,6 +3241,7 @@ function bindEvents() {
   dom.btnOpenAdmin?.addEventListener('click', openAdminDiagnosticModal);
   dom.btnOpenJournal?.addEventListener('click', () => openJournalModal());
   dom.btnBackLamina?.addEventListener('click', openBackLaminaModal);
+  dom.btnSportWarmup?.addEventListener('click', () => openWarmupModal(state.activeSportId));
   dom.btnClearSport?.addEventListener('click', clearSportFilter);
 
   dom.btnCloseRegistration?.addEventListener('click', closeRegistrationModal);
@@ -3285,15 +3410,22 @@ function bindEvents() {
     if (e.target === dom.anatomyModal) closeAnatomyModal();
   });
 
-  dom.btnCloseUtility.addEventListener('click', () => dom.utilityModal.classList.remove('is-open'));
+  dom.btnCloseUtility.addEventListener('click', () => {
+    stopActiveTimer();
+    dom.utilityModal.classList.remove('is-open');
+  });
   dom.utilityModal.addEventListener('click', (e) => {
-    if (e.target === dom.utilityModal) dom.utilityModal.classList.remove('is-open');
+    if (e.target === dom.utilityModal) {
+      stopActiveTimer();
+      dom.utilityModal.classList.remove('is-open');
+    }
   });
 
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       closeAnatomyModal();
       closeRegistrationModal();
+      stopActiveTimer();
       dom.utilityModal.classList.remove('is-open');
     }
   });

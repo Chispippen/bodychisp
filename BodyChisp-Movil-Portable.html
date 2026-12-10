@@ -3260,6 +3260,134 @@ body.theme-night .bc-sponsor-badge {
   opacity: 0.18 !important;
 }
 
+/* ==========================================================================
+   CALENTAMIENTO EXPRÉS (3 MIN), GUÍA HIELO vs CALOR Y DECISIÓN DE JUEGO
+   ========================================================================== */
+.cover-warmup-quick-btn {
+  width: 100%;
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(235, 165, 75, 0.58);
+  background: linear-gradient(135deg, rgba(182, 61, 40, 0.34), rgba(216, 167, 86, 0.24));
+  color: #fff3da;
+  font-size: 0.77rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.18s ease;
+}
+
+.cover-warmup-quick-btn:hover {
+  background: linear-gradient(135deg, rgba(182, 61, 40, 0.5), rgba(216, 167, 86, 0.36));
+  border-color: #f4c977;
+}
+
+.active-sport-banner {
+  max-width: calc(100vw - 20px);
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.sport-warmup-pill-btn {
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(244, 198, 114, 0.65);
+  background: linear-gradient(135deg, #b63d28, #cf6227);
+  color: #fffaf0;
+  font-size: 0.71rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.16s ease, filter 0.16s ease;
+}
+
+.sport-warmup-pill-btn:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.warmup-sport-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.warmup-sport-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-codex);
+  background: rgba(186, 150, 96, 0.12);
+  color: var(--ink-primary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.warmup-sport-chip.is-active {
+  background: var(--accent-sanguine);
+  border-color: var(--accent-sanguine);
+  color: #ffffff;
+}
+
+.warmup-simple-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--border-codex);
+  background: var(--bg-parchment-light);
+  box-shadow: var(--shadow-card);
+}
+
+@media (max-width: 480px) {
+  .warmup-simple-card {
+    flex-wrap: wrap;
+  }
+}
+
+.traffic-light-play-line {
+  margin-top: 7px;
+  padding-top: 6px;
+  border-top: 1px dashed rgba(0, 0, 0, 0.16);
+  font-size: 0.81rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.theme-night .traffic-light-play-line {
+  border-top-color: rgba(255, 240, 210, 0.18);
+}
+
+.ice-heat-simple-box {
+  padding: 10px 13px;
+  border-radius: 13px;
+  border: 1px solid var(--border-codex);
+  background: rgba(186, 150, 96, 0.11);
+  margin-bottom: 12px;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--ink-primary);
+}
+
+.ice-heat-heading {
+  font-weight: 800;
+  font-size: 0.82rem;
+  margin-bottom: 4px;
+  color: var(--ink-primary);
+}
+
+.ice-heat-row + .ice-heat-row {
+  margin-top: 3px;
+}
+
+
 
 </style>
   <title>BodyChisp · ¿Quieres rehabilitar o fortalecer tu cuerpo? Ejercicios de Músculos y Ligamentos</title>
@@ -3356,8 +3484,11 @@ body.theme-night .bc-sponsor-badge {
       <!-- Filtro OPCIONAL por Deporte, Vida Cotidiana o Dolores de Espalda -->
       <details id="cover-sport-details" class="cover-sport-details">
         <summary class="cover-sport-summary">
-          ⚡ Opcional: Entrar por Deporte, Vida Cotidiana o Dolores de Espalda ▾
+          ⚡ Opcional: Deportes, Vida Cotidiana y Calentamiento Exprés (3 min) ▾
         </summary>
+        <button type="button" id="btn-cover-warmup" class="cover-warmup-quick-btn">
+          🔥 Calentamiento Exprés de 3 Minutos antes de jugar o entrenar
+        </button>
         <div id="cover-sport-grid" class="cover-sport-grid"></div>
       </details>
     </div>
@@ -3441,6 +3572,7 @@ body.theme-night .bc-sponsor-badge {
     <!-- Chip discreto solo cuando el usuario eligió un Deporte / Vida Cotidiana / Espalda opcional -->
     <div id="active-sport-banner" class="active-sport-banner is-hidden">
       <span id="active-sport-label">🦴 Actividad</span>
+      <button type="button" id="btn-sport-warmup" class="sport-warmup-pill-btn">🔥 Calentar 3 min</button>
       <button type="button" id="btn-clear-sport" class="clear-sport-btn">✕ Zoom libre</button>
     </div>
 
@@ -11534,6 +11666,26 @@ const SPORT_FILTERS = [
       'discos_lumbares_ciatica',
       'sacroiliaca',
       'gluteos_piriforme'
+    ],
+    warmup: [
+      {
+        title: 'Gato-Camello suave sin forzar',
+        desc: 'Arquea y redondea la espalda muy despacio acompañando con tu respiración.',
+        pose: 'thoracic_cat_cow',
+        timerSec: 60
+      },
+      {
+        title: 'Descarga lumbar (rodillas suaves)',
+        desc: 'Lleva suave una rodilla hacia ti (acostado o sentado) para quitar presión en la cintura.',
+        pose: 'lumbar_knee_to_chest',
+        timerSec: 60
+      },
+      {
+        title: 'Activar glúteos para proteger cintura',
+        desc: 'Sube cadera o aprieta glúteos 10 veces lentas para que cargue la cadera y no tu espalda baja.',
+        pose: 'glute_bridge',
+        timerSec: 60
+      }
     ]
   },
   {
@@ -11553,6 +11705,26 @@ const SPORT_FILTERS = [
       'lig_rotuliano_retinacula',
       'fascia_plantar',
       'lig_tobillo'
+    ],
+    warmup: [
+      {
+        title: 'Cuello y hombros sin tensión',
+        desc: 'Inclina suave la cabeza a cada lado y haz 10 círculos amplios con los hombros.',
+        pose: 'neck_tilt',
+        timerSec: 60
+      },
+      {
+        title: 'Paso amplio para soltar cadera',
+        desc: 'Da un paso al frente estirando suave la cadera (30 s por lado) para caminar cómodo.',
+        pose: 'hip_flexor_lunge_stretch',
+        timerSec: 60
+      },
+      {
+        title: 'Rodillas y tobillos activos',
+        desc: 'Haz 10 medias sentadillas lentas y sube talones 10 veces antes de tu día.',
+        pose: 'squat_goblet',
+        timerSec: 60
+      }
     ]
   },
   {
@@ -11571,6 +11743,26 @@ const SPORT_FILTERS = [
       'zona_lumbar',
       'cadera_psoas',
       'meniscos'
+    ],
+    warmup: [
+      {
+        title: 'Movilidad de espalda y giro suave',
+        desc: 'Suelta espalda alta y cintura con movimiento fluido y sin jalones para preparar el swing.',
+        pose: 'thoracic_cat_cow',
+        timerSec: 60
+      },
+      {
+        title: 'Hombros y omóplatos activos',
+        desc: 'Abre pecho y lleva hombros atrás 15 veces suaves para proteger el manguito rotador.',
+        pose: 'scapular_retraction',
+        timerSec: 60
+      },
+      {
+        title: 'Muñecas, codos y media sentadilla',
+        desc: 'Mueve muñecas arriba/abajo para proteger el codo de golfista y haz 10 medias sentadillas.',
+        pose: 'wrist_prayer_stretch',
+        timerSec: 60
+      }
     ]
   },
   {
@@ -11588,6 +11780,26 @@ const SPORT_FILTERS = [
       'sindesmosis_tobillo',
       'cuadriceps',
       'gemelos_soleo'
+    ],
+    warmup: [
+      {
+        title: 'Apertura de cadera e ingles (aductores)',
+        desc: 'Balancea suave de lado a lado doblando una rodilla para calentar ingles y aductores.',
+        pose: 'lateral_lunge',
+        timerSec: 60
+      },
+      {
+        title: 'Isquiotibiales (parte trasera del muslo)',
+        desc: 'Inclina el tronco suave al frente con rodillas semidobladas 12 veces antes de patear o correr.',
+        pose: 'rdl_hamstring_hinge',
+        timerSec: 60
+      },
+      {
+        title: 'Tobillos, pantorrillas y equilibrio',
+        desc: 'Sube talones 15 veces y mantén equilibrio a una pierna para proteger rodilla y tobillo.',
+        pose: 'single_leg_balance',
+        timerSec: 60
+      }
     ]
   },
   {
@@ -11604,6 +11816,26 @@ const SPORT_FILTERS = [
       'gemelos_soleo',
       'tendon_aquiles',
       'zona_lumbar'
+    ],
+    warmup: [
+      {
+        title: 'Hombro y manguito rotador',
+        desc: 'Codos pegados al costado, abre antebrazos hacia afuera 15 veces para preparar saque y bandeja.',
+        pose: 'shoulder_ext_rotation',
+        timerSec: 60
+      },
+      {
+        title: 'Muñeca y antebrazo (anti-codo de tenista)',
+        desc: 'Abre y cierra puños y mueve muñecas arriba y abajo despacio para lubricar el codo.',
+        pose: 'forearm_wrist_ext',
+        timerSec: 60
+      },
+      {
+        title: 'Pasos laterales y tendón de Aquiles',
+        desc: 'Haz pasos laterales cortos y sube talones 15 veces para blindar gemelos y Aquiles.',
+        pose: 'lateral_lunge',
+        timerSec: 60
+      }
     ]
   },
   {
@@ -11620,6 +11852,26 @@ const SPORT_FILTERS = [
       'pata_de_ganso',
       'gemelos_soleo',
       'gluteos_piriforme'
+    ],
+    warmup: [
+      {
+        title: 'Despertar pantorrillas y Aquiles',
+        desc: 'Sube y baja talones lento 20 veces para calentar gemelos, sóleo y planta del pie.',
+        pose: 'calf_raise_step',
+        timerSec: 60
+      },
+      {
+        title: 'Paso largo para soltar cadera',
+        desc: 'Da un paso amplio al frente llevando suave la cadera adelante (30 s cada pierna).',
+        pose: 'hip_flexor_lunge_stretch',
+        timerSec: 60
+      },
+      {
+        title: 'Rodillas y glúteos listos',
+        desc: 'Realiza 12 sentadillas cortas y fluidas antes de empezar a trotar.',
+        pose: 'squat_goblet',
+        timerSec: 60
+      }
     ]
   },
   {
@@ -11637,6 +11889,26 @@ const SPORT_FILTERS = [
       'discos_lumbares_ciatica',
       'tendon_rotuliano',
       'lig_escafosemilunar_muneca'
+    ],
+    warmup: [
+      {
+        title: 'Abrir hombros, pecho y escápulas',
+        desc: 'Junta omóplatos atrás 15 veces y haz círculos de hombros antes de tocar barras o mancuernas.',
+        pose: 'scapular_retraction',
+        timerSec: 60
+      },
+      {
+        title: 'Sentadilla controlada sin peso',
+        desc: 'Baja lento con espalda recta 12 veces para lubricar cadera, rodillas y tobillos.',
+        pose: 'squat_goblet',
+        timerSec: 60
+      },
+      {
+        title: 'Activar abdomen y faja lumbar',
+        desc: 'Aprieta abdomen firme (en plancha corta o de pie) respirando controlado antes de cargar peso.',
+        pose: 'plank_forearm',
+        timerSec: 60
+      }
     ]
   },
   {
@@ -11653,6 +11925,26 @@ const SPORT_FILTERS = [
       'muneca_carpo',
       'tendones_quervain_pulgar',
       'cadera_psoas'
+    ],
+    warmup: [
+      {
+        title: 'Aliviar cuello adelantado',
+        desc: 'Lleva suave la barbilla hacia atrás 10 veces y relaja los hombros lejos de las orejas.',
+        pose: 'neck_chin_tuck',
+        timerSec: 60
+      },
+      {
+        title: 'Abrir pecho y espalda alta',
+        desc: 'Abre los brazos hacia atrás respirando profundo para quitar la postura encorvada.',
+        pose: 'chest_stretch_doorway',
+        timerSec: 60
+      },
+      {
+        title: 'Soltar muñecas y cintura',
+        desc: 'Estira suave palmas y dedos y ponte de pie unos segundos para reactivar piernas.',
+        pose: 'wrist_prayer_stretch',
+        timerSec: 60
+      }
     ]
   },
   {
@@ -11669,6 +11961,26 @@ const SPORT_FILTERS = [
       'cervical',
       'oblicuos',
       'triceps'
+    ],
+    warmup: [
+      {
+        title: 'Cuello y giro cervical suave',
+        desc: 'Gira e inclina la cabeza despacio a ambos lados sin rebotes bruscos.',
+        pose: 'neck_rotation',
+        timerSec: 60
+      },
+      {
+        title: 'Muñecas, nudillos y hombros',
+        desc: 'Gira muñecas, abre/cierra puños y lanza golpes suaves al aire sin fuerza.',
+        pose: 'wrist_prayer_stretch',
+        timerSec: 60
+      },
+      {
+        title: 'Puntas de pies y cintura',
+        desc: 'Mueve talones arriba/abajo ligero sobre puntas girando suave el tronco.',
+        pose: 'calf_raise_step',
+        timerSec: 60
+      }
     ]
   }
 ];
@@ -13055,6 +13367,7 @@ const dom = {
   btnCoverBannerAd: document.getElementById('btn-cover-banner-ad'),
   btnCoverAdmin: document.getElementById('btn-cover-admin'),
   coverSportDetails: document.getElementById('cover-sport-details'),
+  btnCoverWarmup: document.getElementById('btn-cover-warmup'),
   coverSportGrid: document.getElementById('cover-sport-grid'),
   btnBackCover: document.getElementById('btn-back-cover'),
   btnViewFrontal: document.getElementById('btn-view-frontal'),
@@ -13072,6 +13385,7 @@ const dom = {
   focusBannerText: document.getElementById('focus-banner-text'),
   activeSportBanner: document.getElementById('active-sport-banner'),
   activeSportLabel: document.getElementById('active-sport-label'),
+  btnSportWarmup: document.getElementById('btn-sport-warmup'),
   btnClearSport: document.getElementById('btn-clear-sport'),
   btnBackLamina: document.getElementById('btn-back-lamina'),
   preloadBackLamina: document.getElementById('preload-back-lamina'),
@@ -13281,8 +13595,110 @@ function syncSportBanner() {
     dom.activeSportBanner.classList.add('is-hidden');
     return;
   }
-  dom.activeSportLabel.textContent = `${sport.icon} Destacando: ${sport.label}`;
+  dom.activeSportLabel.textContent = `${sport.icon} ${sport.label}`;
   dom.activeSportBanner.classList.remove('is-hidden');
+}
+
+function openWarmupModal(requestedSportId = null) {
+  stopActiveTimer();
+  const sport =
+    SPORT_FILTERS.find((s) => s.id === requestedSportId) ||
+    SPORT_FILTERS.find((s) => s.id === state.activeSportId) ||
+    SPORT_FILTERS.find((s) => s.id === 'padel_tenis') ||
+    SPORT_FILTERS[0];
+  if (!sport) return;
+
+  const pName = getPersonalName();
+  const safePName = escapeHtml(pName);
+
+  dom.utilitySheetTitle.textContent = pName
+    ? `🔥 ${pName}, Calentamiento de 3 Minutos`
+    : '🔥 Calentamiento Exprés de 3 Minutos';
+  dom.utilitySheetSub.textContent = `${sport.icon} ${sport.label} · 3 movimientos sencillos (1 minuto cada uno) antes de empezar`;
+
+  const chipsHtml = SPORT_FILTERS.map(
+    (s) => `
+      <button type="button"
+              class="warmup-sport-chip ${s.id === sport.id ? 'is-active' : ''}"
+              data-warmup-sport="${s.id}">
+        <span>${s.icon}</span>
+        <span>${s.label}</span>
+      </button>
+    `
+  ).join('');
+
+  const items = sport.warmup || [];
+  const cardsHtml = items
+    .map(
+      (item, idx) => `
+        <div class="warmup-simple-card">
+          <div class="exercise-thumb-box" style="width:78px;height:78px;" title="Movimiento ${idx + 1}">
+            ${renderExerciseSVG(item.pose, { large: false, paused: false, mode: 'strength' })}
+          </div>
+          <div class="exercise-info">
+            <div class="exercise-top-line">
+              <span class="exercise-num">Minuto ${idx + 1}</span>
+              <span class="exercise-dose" style="color:var(--accent-sanguine);">1 minuto</span>
+            </div>
+            <h4 class="exercise-title">${item.title}</h4>
+            <p class="exercise-short-desc">${item.desc}</p>
+          </div>
+          <button type="button"
+                  class="timer-btn"
+                  style="flex-shrink:0;"
+                  data-warmup-timer="wu_${sport.id}_${idx}"
+                  data-timer-sec="${item.timerSec || 60}">
+            ⏱ Cronómetro ${item.timerSec || 60}s
+          </button>
+        </div>
+      `
+    )
+    .join('');
+
+  dom.utilitySheetBody.innerHTML = `
+    <div style="font-size:0.77rem;font-weight:700;margin-bottom:6px;color:var(--ink-secondary);">
+      ${safePName ? `${safePName}, elige` : 'Elige'} tu deporte o actividad:
+    </div>
+    <div class="warmup-sport-chips">
+      ${chipsHtml}
+    </div>
+
+    <div class="exercise-list" style="margin-bottom:14px;">
+      ${cardsHtml}
+    </div>
+
+    <button type="button" id="btn-warmup-go-body" class="bc-primary-cta" style="width:100%;">
+      ${sport.icon} Ver zonas de ${sport.label} en el cuerpo →
+    </button>
+  `;
+
+  dom.utilitySheetBody.querySelectorAll('[data-warmup-sport]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      openWarmupModal(btn.dataset.warmupSport);
+    });
+  });
+
+  dom.utilitySheetBody.querySelectorAll('[data-warmup-timer]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      toggleExerciseTimer(btn);
+    });
+  });
+
+  document.getElementById('btn-warmup-go-body')?.addEventListener('click', () => {
+    stopActiveTimer();
+    state.activeSportId = sport.id;
+    if (dom.coverSportDetails) dom.coverSportDetails.open = false;
+    dom.utilityModal.classList.remove('is-open');
+    enterExplorer(sport.defaultView);
+    syncSportBanner();
+    renderAnatomicalPins();
+    if (sport.id === 'dolores_espalda') {
+      animateCameraTo(2.45, 50, 42);
+    }
+    applyTransformAndBlur();
+  });
+
+  dom.utilityModal.classList.add('is-open');
 }
 
 /* ==========================================================================
@@ -14035,7 +14451,9 @@ function getPainAssessment(score) {
       dot: '🟢',
       title: `Semáforo Verde (${score}/10 · Molestia Leve)`,
       advice:
-        `${who}fase funcional: puedes realizar los 5 ejercicios completos con movimiento lento, técnico y progresivo.`
+        `${who}fase funcional: puedes realizar los 5 ejercicios completos con movimiento lento, técnico y progresivo.`,
+      playDecision:
+        '✅ ¿Puedo jugar o entrenar hoy? SÍ — solo calienta bien esta zona 3 minutos antes de empezar.'
     };
   }
   if (score <= 6) {
@@ -14044,7 +14462,9 @@ function getPainAssessment(score) {
       dot: '🟡',
       title: `Semáforo Amarillo (${score}/10 · Dolor Moderado)`,
       advice:
-        `${who}fase de protección: hoy prioriza los primeros ejercicios suaves/isométricos al 50–60% de esfuerzo y detente antes de cualquier punzada.`
+        `${who}fase de protección: hoy prioriza los primeros ejercicios suaves/isométricos al 50–60% de esfuerzo y detente antes de cualquier punzada.`,
+      playDecision:
+        '⚠️ ¿Puedo jugar o entrenar hoy? SOLO SUAVE — baja intensidad, sin impactos bruscos, y haz estos ejercicios al terminar.'
     };
   }
   return {
@@ -14052,7 +14472,9 @@ function getPainAssessment(score) {
     dot: '🔴',
     title: `Semáforo Rojo (${score}/10 · Dolor Alto / Agudo)`,
     advice:
-      `${pName ? `${pName}, precaución` : 'Precaución'} máxima: evita estirar fuerte o cargar peso hoy. Solo realiza descarga mínima si alivia, y si hay hinchazón severa, bloqueo o dolor persistente acude a un médico especialista.`
+      `${pName ? `${pName}, precaución` : 'Precaución'} máxima: evita estirar fuerte o cargar peso hoy. Solo realiza descarga mínima si alivia, y si hay hinchazón severa, bloqueo o dolor persistente acude a un médico especialista.`,
+    playDecision:
+      '🛑 ¿Puedo jugar o entrenar hoy? NO — hoy para y no cargues peso (sobre todo si hubo chasquido o hinchazón); descansa y busca revisión médica.'
   };
 }
 
@@ -14245,6 +14667,7 @@ function renderAnatomyModalBody() {
         <div class="traffic-light-box ${info.colorClass}">
           <strong>${info.dot} ${info.title}:</strong><br/>
           ${info.advice}
+          <div class="traffic-light-play-line">${info.playDecision}</div>
         </div>
 
         <!-- Apartado solicitado: Lesión de años anteriores, operación o similar -->
@@ -14418,6 +14841,7 @@ function renderAnatomyModalBody() {
             <button type="button" class="pain-summary-chip" id="btn-reopen-paingate">Editar dolor / antecedentes</button>
           </div>
           <div style="margin-top:3px;font-size:0.79rem;">${painInfo.advice}</div>
+          <div class="traffic-light-play-line">${painInfo.playDecision}</div>
           ${
             histMeta.advice
               ? `<div style="margin-top:6px;padding-top:6px;border-top:1px dashed rgba(0,0,0,0.14);font-size:0.78rem;">
@@ -14429,6 +14853,16 @@ function renderAnatomyModalBody() {
         </div>
       `
       : '';
+
+  const iceHeatBannerHtml = isRehab
+    ? `
+      <div class="ice-heat-simple-box">
+        <div class="ice-heat-heading">🧊 ¿Me pongo Hielo o 🔥 Calor?</div>
+        <div class="ice-heat-row">❄️ <strong>Golpe reciente o hinchazón (primeras 48 h):</strong> Hielo 10 a 12 min envuelto en toalla.</div>
+        <div class="ice-heat-row">🔥 <strong>Rigidez o contractura de varios días:</strong> Calor tibio 15 min antes de tus ejercicios.</div>
+      </div>
+    `
+    : '';
 
   const rehabFooterHtml = isRehab
     ? `
@@ -14469,6 +14903,7 @@ function renderAnatomyModalBody() {
 
     ${personalRoutineBanner}
     ${painBannerHtml}
+    ${iceHeatBannerHtml}
 
     <div class="exercise-list ${isRehab ? 'mode-rehab' : 'mode-strength'}">
       ${cardsHtml}
@@ -16019,6 +16454,7 @@ function bindEvents() {
   dom.btnCoverSponsor?.addEventListener('click', openCommercialModal);
   dom.btnCoverBannerAd?.addEventListener('click', openCommercialModal);
   dom.btnCoverAdmin?.addEventListener('click', openAdminDiagnosticModal);
+  dom.btnCoverWarmup?.addEventListener('click', () => openWarmupModal(state.activeSportId || 'padel_tenis'));
   dom.btnBackCover.addEventListener('click', returnToCover);
 
   dom.btnViewFrontal.addEventListener('click', () => switchBodyView('frontal'));
@@ -16032,6 +16468,7 @@ function bindEvents() {
   dom.btnOpenAdmin?.addEventListener('click', openAdminDiagnosticModal);
   dom.btnOpenJournal?.addEventListener('click', () => openJournalModal());
   dom.btnBackLamina?.addEventListener('click', openBackLaminaModal);
+  dom.btnSportWarmup?.addEventListener('click', () => openWarmupModal(state.activeSportId));
   dom.btnClearSport?.addEventListener('click', clearSportFilter);
 
   dom.btnCloseRegistration?.addEventListener('click', closeRegistrationModal);
@@ -16200,15 +16637,22 @@ function bindEvents() {
     if (e.target === dom.anatomyModal) closeAnatomyModal();
   });
 
-  dom.btnCloseUtility.addEventListener('click', () => dom.utilityModal.classList.remove('is-open'));
+  dom.btnCloseUtility.addEventListener('click', () => {
+    stopActiveTimer();
+    dom.utilityModal.classList.remove('is-open');
+  });
   dom.utilityModal.addEventListener('click', (e) => {
-    if (e.target === dom.utilityModal) dom.utilityModal.classList.remove('is-open');
+    if (e.target === dom.utilityModal) {
+      stopActiveTimer();
+      dom.utilityModal.classList.remove('is-open');
+    }
   });
 
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       closeAnatomyModal();
       closeRegistrationModal();
+      stopActiveTimer();
       dom.utilityModal.classList.remove('is-open');
     }
   });
