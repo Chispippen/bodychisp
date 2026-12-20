@@ -2480,6 +2480,55 @@ function shareViaWhatsApp() {
   window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
 }
 
+async function sharePublicAppLink() {
+  const shareUrl = getPublicShareUrl();
+  let copied = false;
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(shareUrl);
+      copied = true;
+    }
+  } catch {
+    /* fallback below */
+  }
+  if (!copied) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = shareUrl;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      copied = true;
+    } catch {
+      /* ignore */
+    }
+  }
+
+  const lbl = document.getElementById('cover-share-link-label');
+  if (lbl) {
+    lbl.textContent = '✓ Link copiado — listo para enviar';
+    setTimeout(() => {
+      lbl.textContent = 'Compartir Link';
+    }, 2400);
+  }
+  showToast(`🔗 Link copiado: ${shareUrl}`);
+
+  if (navigator.share) {
+    try {
+      await navigator.share({
+        title: 'BodyChisp · Rehabilitar y Fortalecer tu Cuerpo',
+        text: '¿Quieres rehabilitar o fortalecer alguna parte de tu cuerpo? Esta app gratuita te enseña cómo:',
+        url: shareUrl
+      });
+    } catch {
+      /* usuario cerró el menú nativo; el link ya quedó copiado */
+    }
+  }
+}
+
 async function triggerUniversalShare() {
   const directInstallUrl = getDirectInstallShareUrl();
   if (navigator.share) {
@@ -3221,6 +3270,7 @@ function bindEvents() {
   });
   dom.btnEnterExplorer.addEventListener('click', enterFreeZoom);
   dom.btnCoverShare?.addEventListener('click', triggerUniversalShare);
+  document.getElementById('btn-cover-share-link')?.addEventListener('click', sharePublicAppLink);
   document.getElementById('btn-cover-easy-add-phone')?.addEventListener('click', () => openPhoneModal());
   document.getElementById('btn-cover-whatsapp-share')?.addEventListener('click', shareViaWhatsApp);
   dom.btnCoverPhone.addEventListener('click', () => openPhoneModal());

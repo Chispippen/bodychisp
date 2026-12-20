@@ -2670,6 +2670,32 @@ body.theme-night .bc-sponsor-badge {
   box-shadow: 0 12px 30px rgba(37, 211, 102, 0.55);
 }
 
+.cover-share-link-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: 100%;
+  max-width: 420px;
+  padding: 11px 20px;
+  border-radius: 999px;
+  border: 1.5px solid #59c8d8;
+  background: linear-gradient(135deg, #1f7b88 0%, #13535d 100%);
+  color: #ffffff;
+  font-size: 0.86rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(19, 83, 93, 0.44);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  text-align: center;
+}
+
+.cover-share-link-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px rgba(31, 123, 136, 0.58);
+}
+
 .easy-share-native-btn {
   display: inline-flex;
   align-items: center;

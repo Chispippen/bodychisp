@@ -2715,6 +2715,32 @@ body.theme-night .bc-sponsor-badge {
   box-shadow: 0 12px 30px rgba(37, 211, 102, 0.55);
 }
 
+.cover-share-link-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: 100%;
+  max-width: 420px;
+  padding: 11px 20px;
+  border-radius: 999px;
+  border: 1.5px solid #59c8d8;
+  background: linear-gradient(135deg, #1f7b88 0%, #13535d 100%);
+  color: #ffffff;
+  font-size: 0.86rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(19, 83, 93, 0.44);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  text-align: center;
+}
+
+.cover-share-link-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px rgba(31, 123, 136, 0.58);
+}
+
 .easy-share-native-btn {
   display: inline-flex;
   align-items: center;
@@ -3498,13 +3524,17 @@ body.theme-night .bc-sponsor-badge {
         💼 ¿Vendes proteínas, suplementos, medicamentos de libre venta o tienes clínica? <strong>Anúnciate aquí en BodyChisp →</strong>
       </button>
       <div class="cover-bottom-share-stack">
-        <button type="button" id="btn-cover-easy-add-phone" class="cover-easy-install-btn">
-          <span>📲</span>
-          <span>Compartir / Agregar App al Celular Fácilmente</span>
+        <button type="button" id="btn-cover-share-link" class="cover-share-link-btn">
+          <span>🔗</span>
+          <span id="cover-share-link-label">Compartir Link</span>
         </button>
         <button type="button" id="btn-cover-whatsapp-share" class="cover-whatsapp-btn">
           <span>💬</span>
           <span>Compartir por medio de WhatsApp</span>
+        </button>
+        <button type="button" id="btn-cover-easy-add-phone" class="cover-easy-install-btn">
+          <span>📲</span>
+          <span>Compartir / Agregar App al Celular Fácilmente</span>
         </button>
       </div>
       <div class="cover-footer-note">
@@ -15707,6 +15737,55 @@ function shareViaWhatsApp() {
   window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
 }
 
+async function sharePublicAppLink() {
+  const shareUrl = getPublicShareUrl();
+  let copied = false;
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(shareUrl);
+      copied = true;
+    }
+  } catch {
+    /* fallback below */
+  }
+  if (!copied) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = shareUrl;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      copied = true;
+    } catch {
+      /* ignore */
+    }
+  }
+
+  const lbl = document.getElementById('cover-share-link-label');
+  if (lbl) {
+    lbl.textContent = '✓ Link copiado — listo para enviar';
+    setTimeout(() => {
+      lbl.textContent = 'Compartir Link';
+    }, 2400);
+  }
+  showToast(`🔗 Link copiado: ${shareUrl}`);
+
+  if (navigator.share) {
+    try {
+      await navigator.share({
+        title: 'BodyChisp · Rehabilitar y Fortalecer tu Cuerpo',
+        text: '¿Quieres rehabilitar o fortalecer alguna parte de tu cuerpo? Esta app gratuita te enseña cómo:',
+        url: shareUrl
+      });
+    } catch {
+      /* usuario cerró el menú nativo; el link ya quedó copiado */
+    }
+  }
+}
+
 async function triggerUniversalShare() {
   const directInstallUrl = getDirectInstallShareUrl();
   if (navigator.share) {
@@ -16448,6 +16527,7 @@ function bindEvents() {
   });
   dom.btnEnterExplorer.addEventListener('click', enterFreeZoom);
   dom.btnCoverShare?.addEventListener('click', triggerUniversalShare);
+  document.getElementById('btn-cover-share-link')?.addEventListener('click', sharePublicAppLink);
   document.getElementById('btn-cover-easy-add-phone')?.addEventListener('click', () => openPhoneModal());
   document.getElementById('btn-cover-whatsapp-share')?.addEventListener('click', shareViaWhatsApp);
   dom.btnCoverPhone.addEventListener('click', () => openPhoneModal());
