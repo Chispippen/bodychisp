@@ -2,7 +2,7 @@
  * BodyChisp — Service Worker para Modo Offline en iPhone y Android (PWA v5 Network-First)
  */
 
-const CACHE_NAME = 'bodychisp-codex-v14';
+const CACHE_NAME = 'bodychisp-codex-v15';
 const PRECACHE_ASSETS = [
   './',
   './index.html',
@@ -33,21 +33,31 @@ const PRECACHE_ASSETS = [
 ];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE_ASSETS))
-  );
   self.skipWaiting();
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) =>
+      Promise.all(
+        PRECACHE_ASSETS.map((asset) =>
+          fetch(asset, { cache: 'reload', credentials: 'same-origin' })
+            .then((res) => (res && res.ok ? cache.put(asset, res) : null))
+            .catch(() => null)
+        )
+      )
+    )
+  );
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(
+          keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
+        )
       )
-    )
+      .then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
 self.addEventListener('fetch', (event) => {
@@ -63,12 +73,25 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  const reqUrl = new URL(request.url);
+  const isSameOrigin = reqUrl.origin === self.location.origin;
+  // Importante para iPhone / Safari (WebKit): nunca pasar un Request con mode==='navigate'
+  // junto con RequestInit, porque WebKit lanza TypeError y cae siempre al caché viejo.
+  const networkPromise = isSameOrigin
+    ? fetch(request.url, { cache: 'no-store', credentials: 'same-origin' })
+    : fetch(request);
+
   event.respondWith(
-    fetch(request, { cache: 'no-cache' })
+    networkPromise
       .then((response) => {
         if (response && response.status === 200 && (response.type === 'basic' || response.type === 'cors')) {
           const clone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+          caches.open(CACHE_NAME).then((cache) => {
+            cache.put(request, clone);
+            if (isSameOrigin && (request.mode === 'navigate' || reqUrl.pathname.endsWith('/'))) {
+              cache.put('./index.html', response.clone());
+            }
+          });
         }
         return response;
       })

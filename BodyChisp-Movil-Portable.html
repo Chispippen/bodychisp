@@ -2705,13 +2705,11 @@ body.theme-night .bc-sponsor-badge {
   transition: width 0.2s ease;
 }
 
-.cover-bottom-share-stack {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  max-width: 420px;
+.cover-bottom-share-stack,
+#cover-screen .cover-footer-wrap .cover-easy-install-btn,
+#cover-screen .cover-footer-wrap .cover-whatsapp-btn,
+#cover-screen .cover-footer-wrap .cover-share-link-btn {
+  display: none !important;
 }
 
 .cover-easy-install-btn {
@@ -13514,7 +13512,42 @@ const BACK_PART_IDS = new Set([
 /* ==========================================================================
    INICIALIZACIÓN
    ========================================================================== */
+function ensureUpdatedCoverHeaderDom() {
+  document
+    .querySelectorAll(
+      '#cover-screen .cover-bottom-share-stack, #cover-screen .cover-footer-wrap .cover-whatsapp-btn, #cover-screen .cover-footer-wrap .cover-easy-install-btn, #cover-screen .cover-footer-wrap .cover-share-link-btn'
+    )
+    .forEach((node) => node.remove());
+
+  const topBar = document.querySelector('#cover-screen .cover-topbar');
+  if (!topBar) return;
+  let actions = topBar.querySelector('.cover-top-actions');
+  if (!actions) {
+    actions = document.createElement('div');
+    actions.className = 'cover-top-actions';
+    topBar.appendChild(actions);
+  }
+
+  if (!actions.querySelector('#btn-cover-share-link') || actions.querySelector('#btn-cover-download')) {
+    actions.innerHTML = `
+      <button type="button" id="btn-cover-share-link" class="bc-pill-btn top-pill-copy-link">
+        <span>🔗</span>
+        <span id="cover-share-link-label">Copiar link para compartir</span>
+      </button>
+      <button type="button" id="btn-cover-whatsapp-share" class="bc-pill-btn top-pill-whatsapp">
+        <span>💬</span>
+        <span>Compartir por medio de WhatsApp</span>
+      </button>
+      <button type="button" id="btn-cover-easy-add-phone" class="bc-pill-btn top-pill-easy-install">
+        <span>📲</span>
+        <span>Compartir / Agregar App al celular fácilmente</span>
+      </button>
+    `;
+  }
+}
+
 function init() {
+  ensureUpdatedCoverHeaderDom();
   saveJson('bodychisp_commercial_v1', state.commercialOverride);
   applyTheme(state.nightMode);
   syncUserNameUI();
@@ -15789,10 +15822,13 @@ async function sharePublicAppLink() {
     try {
       const ta = document.createElement('textarea');
       ta.value = shareUrl;
+      ta.readOnly = true;
       ta.style.position = 'fixed';
       ta.style.opacity = '0';
       document.body.appendChild(ta);
+      ta.focus();
       ta.select();
+      ta.setSelectionRange(0, shareUrl.length);
       document.execCommand('copy');
       document.body.removeChild(ta);
       copied = true;
@@ -16496,9 +16532,27 @@ async function detectNetworkInfo() {
 }
 
 function registerServiceWorker() {
+  if ('caches' in window) {
+    window.caches
+      .keys()
+      .then((keys) => {
+        keys.filter((k) => k !== 'bodychisp-codex-v15').forEach((k) => window.caches.delete(k));
+      })
+      .catch(() => {});
+  }
+
   if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+    const hadController = Boolean(navigator.serviceWorker.controller);
+    let swReloading = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (hadController && !swReloading) {
+        swReloading = true;
+        window.location.reload();
+      }
+    });
+
     navigator.serviceWorker
-      .register('./sw.js', { updateViaCache: 'none' })
+      .register('./sw.js?v=15', { updateViaCache: 'none' })
       .then((reg) => reg.update())
       .catch(() => {});
   }

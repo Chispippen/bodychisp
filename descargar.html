@@ -250,9 +250,14 @@
   <script type="module">
     import { renderQrSvg } from './js/qr.js';
 
+    if ('caches' in window) {
+      caches.keys().then((keys) => {
+        keys.filter((k) => k !== 'bodychisp-codex-v15').forEach((k) => caches.delete(k));
+      }).catch(() => {});
+    }
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       navigator.serviceWorker
-        .register('./sw.js', { updateViaCache: 'none' })
+        .register('./sw.js?v=15', { updateViaCache: 'none' })
         .then((reg) => reg.update())
         .catch(() => {});
     }

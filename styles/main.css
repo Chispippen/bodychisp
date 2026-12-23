@@ -2660,13 +2660,11 @@ body.theme-night .bc-sponsor-badge {
   transition: width 0.2s ease;
 }
 
-.cover-bottom-share-stack {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  max-width: 420px;
+.cover-bottom-share-stack,
+#cover-screen .cover-footer-wrap .cover-easy-install-btn,
+#cover-screen .cover-footer-wrap .cover-whatsapp-btn,
+#cover-screen .cover-footer-wrap .cover-share-link-btn {
+  display: none !important;
 }
 
 .cover-easy-install-btn {

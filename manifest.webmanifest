@@ -2,7 +2,7 @@
   "name": "BodyChisp · Anatomía Vitruviana",
   "short_name": "BodyChisp",
   "description": "Atlas interactivo inspirado en el Hombre de Vitruvio de Da Vinci para rehabilitar y fortalecer músculos, tendones y ligamentos.",
-  "start_url": "./index.html",
+  "start_url": "./?v=15",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",

@@ -52,17 +52,17 @@ const icon180Uri = toDataUri('icons/apple-touch-icon.png', 'image/png');
 const fav32Uri = toDataUri('icons/favicon-32.png', 'image/png');
 
 let portable = htmlRaw
-  .replace('<link rel="manifest" href="manifest.webmanifest" />', '')
+  .replace(/<link rel="manifest" href="manifest\.webmanifest(?:\?[^"]*)?" \/>/, '')
   .replace('href="icons/favicon-32.png"', `href="${fav32Uri}"`)
   .replace('href="icons/apple-touch-icon.png"', `href="${icon180Uri}"`)
-  .replace('<link rel="stylesheet" href="styles/main.css" />', () => `<style>\n${cssRaw}\n</style>`)
+  .replace(/<link rel="stylesheet" href="styles\/main\.css(?:\?[^"]*)?" \/>/, () => `<style>\n${cssRaw}\n</style>`)
   .replace('src="assets/vitruvian-cover.jpg"', () => `src="${coverUri}"`)
   .replace('src="assets/vitruvian-frontal.jpg"', () => `src="${frontalUri}"`)
   .replace('src="assets/vitruvian-posterior.jpg"', () => `src="${posteriorUri}"`)
   .replace('src="assets/lamina-ejercicios-espalda.jpg"', () => `src="${laminaUri}"`)
   .replace('src="assets/qr-iphone.png"', () => `src="${qrIphoneUri}"`)
   .replace('href="descargar.html" id="btn-cover-download"', 'href="#descargar" id="btn-cover-download" onclick="document.getElementById(\'btn-cover-phone\').click();return false;"')
-  .replace('<script type="module" src="js/app.js"></script>', () => `<script>\n(function(){\n${jsBundle}\n})();\n</script>`);
+  .replace(/<script type="module" src="js\/app\.js(?:\?[^"]*)?"><\/script>/, () => `<script>\n(function(){\n${jsBundle}\n})();\n</script>`);
 
 const outPath = path.join(__dirname, 'BodyChisp-Movil-Portable.html');
 fs.writeFileSync(outPath, portable, 'utf8');
