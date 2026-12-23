@@ -1790,6 +1790,61 @@ input {
   gap: 7px;
   flex-wrap: wrap;
   justify-content: flex-end;
+  margin-left: auto;
+}
+
+.top-pill-copy-link {
+  border-color: #59c8d8;
+  background: linear-gradient(135deg, #1f7b88 0%, #13535d 100%);
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: 0 4px 14px rgba(19, 83, 93, 0.36);
+}
+
+.top-pill-copy-link:hover {
+  border-color: #8fe3ef;
+  background: linear-gradient(135deg, #258d9c 0%, #176470 100%);
+}
+
+.top-pill-whatsapp {
+  border-color: #48dc82;
+  background: linear-gradient(135deg, #25d366 0%, #168f43 100%);
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: 0 4px 14px rgba(22, 143, 67, 0.36);
+}
+
+.top-pill-whatsapp:hover {
+  border-color: #7ef2aa;
+  background: linear-gradient(135deg, #2be06f 0%, #1aa34d 100%);
+}
+
+.top-pill-easy-install {
+  border-color: #f7d792;
+  background: linear-gradient(135deg, #e7b55c 0%, #b37824 55%, #8f5a14 100%);
+  color: #191006;
+  font-weight: 800;
+  box-shadow: 0 4px 14px rgba(179, 120, 36, 0.36);
+}
+
+.top-pill-easy-install:hover {
+  border-color: #fff0c8;
+  background: linear-gradient(135deg, #f0c068 0%, #c1842a 55%, #9d6317 100%);
+}
+
+@media (max-width: 720px) {
+  .cover-topbar {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 7px;
+  }
+  .cover-codex-tag {
+    align-self: flex-start;
+  }
+  .cover-top-actions .bc-pill-btn {
+    padding: 6px 11px;
+    font-size: 0.72rem;
+  }
 }
 
 .bc-pill-gold {
@@ -3464,21 +3519,17 @@ body.theme-night .bc-sponsor-badge {
     <header class="cover-topbar">
       <span id="cover-codex-greeting" class="cover-codex-tag">Codex Vitruvianus · BodyChisp</span>
       <div class="cover-top-actions">
-        <button type="button" id="btn-cover-sponsor" class="bc-pill-btn bc-pill-gold">
-          <span>💼</span>
-          <span>Anúnciate / Contacto</span>
-        </button>
-        <button type="button" id="btn-cover-share" class="bc-pill-btn">
+        <button type="button" id="btn-cover-share-link" class="bc-pill-btn top-pill-copy-link">
           <span>🔗</span>
-          <span>Compartir</span>
+          <span id="cover-share-link-label">Copiar link para compartir</span>
         </button>
-        <a href="#descargar" id="btn-cover-download" onclick="document.getElementById('btn-cover-phone').click();return false;" class="bc-pill-btn" style="text-decoration:none;">
-          <span>⬇️</span>
-          <span>Descargar App</span>
-        </a>
-        <button type="button" id="btn-cover-phone" class="bc-pill-btn">
-          <span>📱</span>
-          <span>Guardar en Celular</span>
+        <button type="button" id="btn-cover-whatsapp-share" class="bc-pill-btn top-pill-whatsapp">
+          <span>💬</span>
+          <span>Compartir por medio de WhatsApp</span>
+        </button>
+        <button type="button" id="btn-cover-easy-add-phone" class="bc-pill-btn top-pill-easy-install">
+          <span>📲</span>
+          <span>Compartir / Agregar App al celular fácilmente</span>
         </button>
       </div>
     </header>
@@ -3523,20 +3574,6 @@ body.theme-night .bc-sponsor-badge {
       <button type="button" id="btn-cover-banner-ad" class="cover-sponsor-strip">
         💼 ¿Vendes proteínas, suplementos, medicamentos de libre venta o tienes clínica? <strong>Anúnciate aquí en BodyChisp →</strong>
       </button>
-      <div class="cover-bottom-share-stack">
-        <button type="button" id="btn-cover-share-link" class="cover-share-link-btn">
-          <span>🔗</span>
-          <span id="cover-share-link-label">Compartir Link</span>
-        </button>
-        <button type="button" id="btn-cover-whatsapp-share" class="cover-whatsapp-btn">
-          <span>💬</span>
-          <span>Compartir por medio de WhatsApp</span>
-        </button>
-        <button type="button" id="btn-cover-easy-add-phone" class="cover-easy-install-btn">
-          <span>📲</span>
-          <span>Compartir / Agregar App al Celular Fácilmente</span>
-        </button>
-      </div>
       <div class="cover-footer-note">
         Zoom HD Multi-Nivel: mientras más te acerques al cuerpo o al brazo, más músculos y ligamentos profundos podrás elegir con nitidez.
       </div>
@@ -15766,9 +15803,9 @@ async function sharePublicAppLink() {
 
   const lbl = document.getElementById('cover-share-link-label');
   if (lbl) {
-    lbl.textContent = '✓ Link copiado — listo para enviar';
+    lbl.textContent = '✓ ¡Link copiado!';
     setTimeout(() => {
-      lbl.textContent = 'Compartir Link';
+      lbl.textContent = 'Copiar link para compartir';
     }, 2400);
   }
   showToast(`🔗 Link copiado: ${shareUrl}`);
@@ -16530,7 +16567,7 @@ function bindEvents() {
   document.getElementById('btn-cover-share-link')?.addEventListener('click', sharePublicAppLink);
   document.getElementById('btn-cover-easy-add-phone')?.addEventListener('click', () => openPhoneModal());
   document.getElementById('btn-cover-whatsapp-share')?.addEventListener('click', shareViaWhatsApp);
-  dom.btnCoverPhone.addEventListener('click', () => openPhoneModal());
+  dom.btnCoverPhone?.addEventListener('click', () => openPhoneModal());
   dom.btnCoverSponsor?.addEventListener('click', openCommercialModal);
   dom.btnCoverBannerAd?.addEventListener('click', openCommercialModal);
   dom.btnCoverAdmin?.addEventListener('click', openAdminDiagnosticModal);

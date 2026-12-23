@@ -2509,9 +2509,9 @@ async function sharePublicAppLink() {
 
   const lbl = document.getElementById('cover-share-link-label');
   if (lbl) {
-    lbl.textContent = '✓ Link copiado — listo para enviar';
+    lbl.textContent = '✓ ¡Link copiado!';
     setTimeout(() => {
-      lbl.textContent = 'Compartir Link';
+      lbl.textContent = 'Copiar link para compartir';
     }, 2400);
   }
   showToast(`🔗 Link copiado: ${shareUrl}`);
@@ -3273,7 +3273,7 @@ function bindEvents() {
   document.getElementById('btn-cover-share-link')?.addEventListener('click', sharePublicAppLink);
   document.getElementById('btn-cover-easy-add-phone')?.addEventListener('click', () => openPhoneModal());
   document.getElementById('btn-cover-whatsapp-share')?.addEventListener('click', shareViaWhatsApp);
-  dom.btnCoverPhone.addEventListener('click', () => openPhoneModal());
+  dom.btnCoverPhone?.addEventListener('click', () => openPhoneModal());
   dom.btnCoverSponsor?.addEventListener('click', openCommercialModal);
   dom.btnCoverBannerAd?.addEventListener('click', openCommercialModal);
   dom.btnCoverAdmin?.addEventListener('click', openAdminDiagnosticModal);

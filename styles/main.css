@@ -1745,6 +1745,61 @@ input {
   gap: 7px;
   flex-wrap: wrap;
   justify-content: flex-end;
+  margin-left: auto;
+}
+
+.top-pill-copy-link {
+  border-color: #59c8d8;
+  background: linear-gradient(135deg, #1f7b88 0%, #13535d 100%);
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: 0 4px 14px rgba(19, 83, 93, 0.36);
+}
+
+.top-pill-copy-link:hover {
+  border-color: #8fe3ef;
+  background: linear-gradient(135deg, #258d9c 0%, #176470 100%);
+}
+
+.top-pill-whatsapp {
+  border-color: #48dc82;
+  background: linear-gradient(135deg, #25d366 0%, #168f43 100%);
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: 0 4px 14px rgba(22, 143, 67, 0.36);
+}
+
+.top-pill-whatsapp:hover {
+  border-color: #7ef2aa;
+  background: linear-gradient(135deg, #2be06f 0%, #1aa34d 100%);
+}
+
+.top-pill-easy-install {
+  border-color: #f7d792;
+  background: linear-gradient(135deg, #e7b55c 0%, #b37824 55%, #8f5a14 100%);
+  color: #191006;
+  font-weight: 800;
+  box-shadow: 0 4px 14px rgba(179, 120, 36, 0.36);
+}
+
+.top-pill-easy-install:hover {
+  border-color: #fff0c8;
+  background: linear-gradient(135deg, #f0c068 0%, #c1842a 55%, #9d6317 100%);
+}
+
+@media (max-width: 720px) {
+  .cover-topbar {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 7px;
+  }
+  .cover-codex-tag {
+    align-self: flex-start;
+  }
+  .cover-top-actions .bc-pill-btn {
+    padding: 6px 11px;
+    font-size: 0.72rem;
+  }
 }
 
 .bc-pill-gold {
