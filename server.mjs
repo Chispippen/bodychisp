@@ -4,6 +4,7 @@
  */
 
 import http from 'node:http';
+import https from 'node:https';
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
@@ -136,12 +137,31 @@ const server = http.createServer((req, res) => {
   });
 });
 
+function fetchNtfyIpv4(urlStr) {
+  return new Promise((resolve, reject) => {
+    const req = https.get(urlStr, { family: 4, timeout: 12000 }, (res) => {
+      if (res.statusCode !== 200) {
+        res.resume();
+        resolve(null);
+        return;
+      }
+      let data = '';
+      res.setEncoding('utf8');
+      res.on('data', (chunk) => {
+        data += chunk;
+      });
+      res.on('end', () => resolve(data));
+    });
+    req.on('timeout', () => req.destroy(new Error('timeout')));
+    req.on('error', reject);
+  });
+}
+
 async function syncCloudTelemetryToLocalDisk() {
   try {
     const topic = 'bc_v5_0e666882754fb4a571319725c54b592a';
-    const res = await fetch(`https://ntfy.sh/${topic}/json?poll=1&since=all`);
-    if (!res.ok) return;
-    const raw = await res.text();
+    const raw = await fetchNtfyIpv4(`https://ntfy.sh/${topic}/json?poll=1&since=all`);
+    if (raw === null) return;
     const localVaultFile = path.join(__dirname, 'data', 'local-vault.json');
     fs.mkdirSync(path.join(__dirname, 'data'), { recursive: true });
     const cur = fs.existsSync(localVaultFile)

@@ -1,0 +1,70 @@
+name: BodyChisp 24-7 Cloud Analytics Archiver
+
+on:
+  schedule:
+    - cron: '15 */3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bodychisp-analytics-archiver
+  cancel-in-progress: false
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Poll ntfy.sh 12h buffer and archive encrypted visits permanently
+        run: |
+          TOPIC="bc_v5_0e666882754fb4a571319725c54b592a"
+          curl -fsSL --retry 3 --max-time 30 "https://ntfy.sh/${TOPIC}/json?poll=1&since=all" > /tmp/ntfy_raw.jsonl || touch /tmp/ntfy_raw.jsonl
+
+          node -e '
+            const fs = require("fs");
+            const vaultPath = "data/analytics-vault.json";
+            const vault = fs.existsSync(vaultPath)
+              ? JSON.parse(fs.readFileSync(vaultPath, "utf8"))
+              : { version: 1, updatedAt: new Date().toISOString(), events: [] };
+            if (!Array.isArray(vault.events)) vault.events = [];
+
+            const seen = new Set(vault.events.map((e) => (e && e.env && e.env.i) || (e && e.id)).filter(Boolean));
+            const raw = fs.readFileSync("/tmp/ntfy_raw.jsonl", "utf8");
+            let added = 0;
+
+            for (const line of raw.split("\n")) {
+              if (!line.trim()) continue;
+              try {
+                const msg = JSON.parse(line);
+                if (msg.event === "message" && msg.message) {
+                  const env = JSON.parse(msg.message);
+                  const sig = (env && env.i) || msg.id;
+                  if (env && env.k && env.i && env.d && sig && !seen.has(sig)) {
+                    vault.events.push({ id: msg.id, time: msg.time || Math.floor(Date.now() / 1000), env });
+                    seen.add(sig);
+                    added++;
+                  }
+                }
+              } catch {}
+            }
+
+            console.log("Existing events:", vault.events.length - added, "| Newly archived:", added);
+            if (added > 0) {
+              vault.updatedAt = new Date().toISOString();
+              fs.writeFileSync(vaultPath, JSON.stringify(vault, null, 2) + "\n", "utf8");
+            }
+            fs.writeFileSync("/tmp/added_count.txt", String(added), "utf8");
+          '
+
+          ADDED=$(cat /tmp/added_count.txt)
+          if [ "$ADDED" -gt 0 ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/analytics-vault.json
+            git commit -m "chore(analytics): archive ${ADDED} encrypted visitor events"
+            git push
+          fi
